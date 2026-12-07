@@ -2,11 +2,10 @@ import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
 import { ImsMapData } from './ImsMapData.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
-// @ts-ignore — Leaflet 2.0 alpha ships no type definitions
-import { LeafletMap, TileLayer, Marker, Icon, DivIcon } from 'leaflet';
+import { LeafletMap, TileLayer, Marker, DivIcon } from 'leaflet';
 
-const LEAFLET_CDN = 'https://cdn.jsdelivr.net/npm/leaflet@2.0.0-alpha.1/dist';
-const LEAFLET_CSS_URL = `${LEAFLET_CDN}/leaflet.css`;
+// Keep in sync with the exact leaflet version in package.json.
+const LEAFLET_CSS_URL = 'https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css';
 
 /** @type {CSSStyleSheet | null} */
 let leafletSheet = null;
@@ -77,8 +76,6 @@ export class ImsMap extends ImsBaseClass {
     let center = this.srcData.center || [0, 0];
     let zoom = this.srcData.zoom ?? 13;
     let tileUrl = this.srcData.tileUrl || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-
-    Icon.Default.imagePath = `${LEAFLET_CDN}/images/`;
 
     this.#map = new LeafletMap(container, {
       center,

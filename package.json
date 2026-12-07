@@ -1,6 +1,6 @@
 {
   "name": "immersive-media-spots",
-  "version": "1.3.10",
+  "version": "1.3.11",
   "description": "Immersive Media Spots",
   "type": "module",
   "sideEffects": false,
@@ -51,7 +51,7 @@
   "dependencies": {
     "@symbiotejs/symbiote": "^3.11.4",
     "hls.js": "^1.5.18",
-    "leaflet": "^2.0.0-alpha.1",
+    "leaflet": "2.0.0-beta.6",
     "three": "^0.171.0"
   }
 }

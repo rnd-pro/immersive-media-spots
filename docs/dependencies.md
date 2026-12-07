@@ -35,7 +35,7 @@ The simplest way to provide dependencies is an [importmap](https://developer.moz
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/+esm",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
       "hls.js/dist/hls.mjs": "https://cdn.jsdelivr.net/npm/hls.js@1.5/+esm",
-      "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-alpha.1/dist/leaflet-src.js"
+      "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"
     }
   }
 </script>
