@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+These changes can affect existing pages:
+
+- Lifecycle events, such as `ims-ready` and `ims-error`, fire only when they are turned on with `dispatchEvents: true` in the config or with the `dispatch-events` attribute. Before, they always fired. Events of `ims-hotspots` work as before.
+- `ims-load` fires after the config is read, not before.
+- Options that are left out of a config use the documented defaults.
+- These options were declared but had no effect, and now they work: `isCycled` and `motionBlur` in `ims-spinner`, `startPosition` in `ims-pano`, `filters` in `ims-diff`, `showCover` in `ims-video`, `envMapIntensity` in `ims-model` (together with the new `envMapUrl`).
+- Default values in the config classes match the docs and the widgets: `showCover` is `false` for the spinner and `true` for the video, `fov` is `80` for the panorama, `hlsSubtitles` is `false` for the video. This matters only for code that creates configs from these classes.
+- HTML in map marker labels is shown as text.
+- `sources` and `tracks` of `ims-video` accept only the attributes listed in the docs.
+- `ims-map` shows the OpenStreetMap credit behind an "i" button, also when `hideUi` is on.
+- Hotspots are native buttons. A toolbar button keeps the focus after a click, so the Space key presses it again instead of toggling the spinner.
+- hls.js is loaded only for videos with `hlsSrc`.
+- The npm package contains only the library, types and docs. Tests, test pages and sample data are no longer published.
+- Dependencies: Symbiote.js 3.13.2, three 0.188, hls.js 1.7.5. If your import map pins older versions, see `docs/dependencies.md`.
+
+### Added
+- Keyboard access: toolbar buttons, volume sliders and hotspots work with Tab, Enter, Space and arrow keys, with a visible focus outline (`--ims-focus-outline`)
+- `ims-map`: `attribution` option for the credits of other tile providers
+- `ims-model`: `envMapUrl` option, a panorama image that the model reflects
+- `ims-diff`: toolbar button and `toggleFilters()` method to compare filtered and original images
+
+### Fixed
+- Bundlers no longer drop the widget registration when they remove unused code
+- Leaving fullscreen with Esc or a system gesture restores the widget, and `ims-video` fills the screen where native fullscreen is not available
+- `autoplay` works with slowly loading spinner frames, with `no-preloader` and from the video config
+- A resize does not resume a paused spinner or stop a playing one, and the gallery loads a larger image when it needs one
+- `src-data` can be changed after the first load, and an outdated response does not replace a newer one
+- `hideUi` hides the toolbar in all widgets, and an empty boolean attribute turns the option on
+- `ims-diff` covers its full area with images of different sizes and stays usable when one of them fails to load
+- The watermark plugin stays visible after a redraw
+- Audio files from servers without CORS headers are not silent
+- The volume slider and the mute button match the state of the player
+- The video timer starts from zero in time zones with a half-hour offset
+- A double click on a navigation hotspot opens one widget
+- Pressing Space in a page input does not toggle the spinner
+- Failed requests are reported with their HTTP status
+
+## [1.0.0] - 2026-03-23
+
 ### Added
 - Package exports map for clean subpath imports
 - `.npmignore` to reduce published package size

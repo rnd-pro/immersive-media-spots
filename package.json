@@ -23,6 +23,13 @@
     "./plugins/analytics": "./lib/plugins/analytics.js",
     "./*": "./*"
   },
+  "files": [
+    "lib",
+    "wgt/*/*.js",
+    "types/*.d.ts",
+    "docs",
+    "CHANGELOG.md"
+  ],
   "publishConfig": {
     "access": "public"
   },
