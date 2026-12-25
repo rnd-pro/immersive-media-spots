@@ -105,7 +105,7 @@ Leaflet's CSS is loaded from CDN and injected into Shadow DOM via `adoptedStyleS
 
 ## Attribution
 
-When using the default OpenStreetMap tiles, attribution `© OpenStreetMap contributors` is **required** by the [ODbL license](https://www.openstreetmap.org/copyright). Custom tile providers may have their own attribution requirements.
+When using the default OpenStreetMap tiles, attribution `© OpenStreetMap contributors` is **required** by the [ODbL license](https://www.openstreetmap.org/copyright). For tiles from `openstreetmap.org` the widget puts it behind an "i" button in the top right corner, also when `hideUi` is on. The credit is folded until the visitor clicks the button. For other tile providers the widget shows no credit, so add the one they require to your page.
 
 Leaflet.js attribution is optional (BSD 2-Clause).
 

@@ -32,9 +32,9 @@ The simplest way to provide dependencies is an [importmap](https://developer.moz
     "imports": {
       "@symbiotejs/symbiote": "https://cdn.jsdelivr.net/npm/@symbiotejs/symbiote@3/+esm",
       "@symbiotejs/symbiote/utils": "https://esm.run/@symbiotejs/symbiote/utils",
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/+esm",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-      "hls.js/dist/hls.mjs": "https://cdn.jsdelivr.net/npm/hls.js@1.5/+esm",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/+esm",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+      "hls.js/dist/hls.mjs": "https://cdn.jsdelivr.net/npm/hls.js@1.7/+esm",
       "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"
     }
   }

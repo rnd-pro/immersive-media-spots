@@ -26,7 +26,7 @@ export const styles = css`
     opacity: .2;
   }
   :host([no-ui]) {
-    ims-spinner-toolbar {
+    ims-pano-toolbar {
       display: none;
     }
   }

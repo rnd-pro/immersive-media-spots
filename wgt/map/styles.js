@@ -44,6 +44,54 @@ export const styles = css`
     height: 100%;
   }
 
+  details[credit] {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10000;
+    box-sizing: content-box;
+    min-height: 20px;
+    padding: 2px 24px 2px 0;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #000;
+    font: 12px/20px var(--ims-font, system-ui, sans-serif);
+
+    summary {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E");
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    a {
+      color: rgba(0, 0, 0, .75);
+      text-decoration: none;
+
+      &:hover {
+        color: inherit;
+        text-decoration: underline;
+      }
+    }
+
+    &[open] {
+      padding: 2px 28px 2px 8px;
+
+      summary {
+        background-color: rgba(0, 0, 0, .05);
+      }
+    }
+  }
+
   .ims-map-pin {
     background: none !important;
     border: none !important;

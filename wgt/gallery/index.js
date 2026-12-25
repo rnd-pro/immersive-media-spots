@@ -2,7 +2,7 @@ import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
 import { ImsGalleryData } from './ImsGalleryData.js';
-import { createErrorPlaceholder } from '../../lib/createErrorPlaceholder.js';
+import { ImageReader } from '../../lib/ImageReader.js';
 
 export class ImsGallery extends ImsBaseClass {
 
@@ -56,9 +56,9 @@ export class ImsGallery extends ImsBaseClass {
     if (this.canvas.width !== img.width) this.canvas.width = img.width;
     if (this.canvas.height !== img.height) this.canvas.height = img.height;
 
+    this.ctx2d.clearRect(0, 0, this.canvas.width, this.canvas.height);
     if (this.#fadeProgress < 1 && this.#prevIdx >= 0) {
       let prevImg = this.#images[this.#prevIdx];
-      this.ctx2d.clearRect(0, 0, this.canvas.width, this.canvas.height);
       if (prevImg && prevImg.complete) {
         this.ctx2d.globalAlpha = 1 - this.#fadeProgress;
         this.ctx2d.drawImage(prevImg, 0, 0, img.width, img.height);
@@ -69,6 +69,7 @@ export class ImsGallery extends ImsBaseClass {
     } else {
       this.ctx2d.drawImage(img, 0, 0, img.width, img.height);
     }
+    this.onRender();
   }
 
   #crossfade(fromIdx, toIdx) {
@@ -96,45 +97,15 @@ export class ImsGallery extends ImsBaseClass {
 
   // --- Image loading ---
 
+  #imageReader = new ImageReader();
+
   #loadImages() {
-    let total = this.srcData.srcList.length;
-    let loaded = 0;
-    let hasNew = false;
-    this.srcData.srcList.forEach((imgUrl, idx) => {
-      let img = this.#images[idx] || new Image();
-      if (!this.#images[idx]) {
-        hasNew = true;
-        this.#images.push(img);
-        img.onload = () => {
-          loaded++;
-          this.$.progress = (loaded / total) * 100;
-          if (loaded === total) {
-            window.requestAnimationFrame(() => {
-              this.#draw();
-            });
-          }
-        };
-        img.onerror = () => {
-          loaded++;
-          this.$.progress = (loaded / total) * 100;
-          this.#images[idx] = createErrorPlaceholder(idx);
-          this.#draw();
-        };
-      }
-      if (img.src?.startsWith('data:')) {
-        loaded++;
-      } else if (img.src !== imgUrl) {
-        img.src = imgUrl;
-      } else {
-        loaded++;
+    this.#imageReader.read(this.#images, this.srcData.srcList, (progress, idx) => {
+      this.$.progress = progress;
+      if (idx === this.$.current) {
+        this.#draw();
       }
     });
-    if (hasNew) {
-      this.$.progress = 0;
-    }
-    if (loaded === total) {
-      this.#draw();
-    }
   }
 
   // --- Swipe ---
@@ -158,6 +129,7 @@ export class ImsGallery extends ImsBaseClass {
 
   /** Start autoplay slideshow */
   startAutoplay() {
+    this.stopAutoplay();
     this.$.autoplay = true;
     let interval = this.srcData.autoplayInterval || 3000;
     this.#autoplayTimer = window.setInterval(() => {
@@ -187,6 +159,11 @@ export class ImsGallery extends ImsBaseClass {
   // --- Lifecycle ---
 
   init() {
+    this.stopAutoplay();
+    this.#imageReader.clear();
+    this.#lastIdx = -1;
+    this.$.current = 0;
+    this.$.progress = 0;
     this.$.total = this.srcData.srcList.length;
     this.#loadImages();
     this.#updateState();
@@ -262,7 +239,10 @@ export class ImsGallery extends ImsBaseClass {
   }
 
   destroyCallback() {
+    super.destroyCallback();
     this.stopAutoplay();
+    cancelAnimationFrame(this.#animId);
+    this.#imageReader.clear();
     this.canvas.removeEventListener('touchstart', this.#touchStartHandler);
     this.canvas.removeEventListener('touchend', this.#touchEndHandler);
   }

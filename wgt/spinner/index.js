@@ -5,10 +5,18 @@ import { shadowCss } from './styles.js';
 import { ImsSpinnerData } from './ImsSpinnerData.js';
 
 const CURRENT_PLAY_EVENT_NAME = 'ims-current-play';
+const DEFAULT_SPEED = new ImsSpinnerData().speed;
+const KEYBOARD_CONTROLS = 'input, textarea, select, button, a, video, audio, [role="button"]';
 
 class ImsSpinner extends ImsBaseClass {
 
   dataClass = ImsSpinnerData;
+
+  /**
+   * The spinner that reacts to the Space key: the last one rendered or played
+   * @type {ImsSpinner | null}
+   */
+  static #keyTarget = null;
 
   init$ = {
     onPlayPause: () => {
@@ -16,7 +24,7 @@ class ImsSpinner extends ImsBaseClass {
     },
     onStop: () => {
       this.#showCover();
-      this.#currentFrame = this.srcData?.startFrame || 0;
+      this.#currentFrame = this.#startFrameIdx;
       this.#playStatusFlag = false;
       this.ref.toolbar.$.stopIconDisabled = true;
     },
@@ -43,70 +51,61 @@ class ImsSpinner extends ImsBaseClass {
 
   init() {
     if (!this.srcData) return;
-    
+
+    this.#pause();
+    this.kill();
     this.#ctx2d = this.canvas.getContext('2d');
-    this.currentFrame = (this.srcData.startFrame && this.srcData.startFrame - 1) || 0;
+    this.currentFrame = this.#startFrameIdx;
     this._directionStep = this.srcData.invertDirection ? -1 : 1;
 
     if (this.srcData.hideUi) {
-      this.setAttribute('no-ui', '');
-      this.#loadContents(this.srcData, true);
-      this.togglePlay();
-    }
-
-    if (!this.srcData.showCover) {
-      this.#loadContents(this.srcData, true);
+      // No play button in this mode, so the playback starts right away
+      this.#startLoading();
+      this.play();
+    } else if (!this.srcData.showCover) {
+      this.#startLoading();
       this.setAttribute('active', '');
     } else if (this.srcData.autoplay) {
-      this.#loadContents(this.srcData, true);
+      this.#startLoading();
     } else {
       this.#showCover();
     }
   }
 
-  set #loadProgress(/** @type {Number} **/ val) {
-    this.$.progress = val;
+  /** The config counts frames from 1 */
+  get #startFrameIdx() {
+    return Math.max(0, (this.srcData?.startFrame || 1) - 1);
   }
 
-  /**
-   * 
-   * @param {import('../../lib/ImsBaseClass.js').ImsData} cfg 
-   * @param {Boolean} force 
-   * @returns 
-   */
-  #loadContents(cfg, force = false) {
-    if (!cfg) {
-      return;
-    }
-    if (this._imgLoadingInitialized && !this.preview && !force) {
-      return;
-    }
+  get #speed() {
+    return this.srcData.speed || DEFAULT_SPEED;
+  }
+
+  #playOnLoad = false;
+
+  #startLoading() {
     window.localStorage.setItem('IMS_CURRENT_PLAY', this.#localUid);
     window.dispatchEvent(new CustomEvent(CURRENT_PLAY_EVENT_NAME, {
       detail: {
         uid: this.#localUid,
       },
     }));
-    this._imgLoadingInitialized = true;
+    this.#playOnLoad = !!this.srcData.autoplay;
+    this.#loadFrames();
+  }
 
-    /**
-     * 
-     * @param {Number} val
-     */
-    let progressHandler = (val) => {
-      this.#loadProgress = val;
-      if (val === 100) {
-        if (cfg.autoplay) {
-          this.#play();
-        } else {
-          this.currentFrame = this.#currentFrame + 1;
-        }
-      }
-    };
-    // this.#imageReader.kill();
-    this.fillSrcVariantList();
-    this.#imageReader.read(this.#imgArray, cfg.srcList, progressHandler);
+  #loadFrames() {
     this.preview = false;
+    this.fillSrcVariantList();
+    this.#imageReader.read(this.#imgArray, this.srcData.srcList, (progress, idx) => {
+      this.$.progress = progress;
+      if (idx === this.#currentFrame) {
+        this.#showCurrentFrame();
+      }
+      if (progress === 100 && this.#playOnLoad) {
+        this.#play();
+      }
+    });
   }
 
   clear() {
@@ -125,6 +124,7 @@ class ImsSpinner extends ImsBaseClass {
     this.canvas.height = img.height;
     this.canvas.width = img.width;
     this.#ctx2d.drawImage(img, 0, 0, img.width, img.height);
+    this.onRender();
   }
 
   /** @type {Number} */
@@ -136,7 +136,15 @@ class ImsSpinner extends ImsBaseClass {
 
     /** @type {Number} */
     this.#currentFrame = num;
-    let img = this.#imgArray[num];
+    this.#showCurrentFrame();
+  }
+
+  get currentFrame() {
+    return this.#currentFrame;
+  }
+
+  #showCurrentFrame() {
+    let img = this.#imgArray[this.#currentFrame];
     if (img && img.complete) {
       this.removeAttribute('loading');
       this.drawFrame(img);
@@ -149,16 +157,12 @@ class ImsSpinner extends ImsBaseClass {
     }
   }
 
-  get currentFrame() {
-    return this.#currentFrame;
-  }
-
   get hotspotState() {
     return { frame: this.#currentFrame };
   }
 
   #drawPreviewImage() {
-    let src = this.srcData?.coverUrl || this.srcData?.srcList?.[this.srcData?.startFrame] || this.srcData?.srcList?.[0];
+    let src = this.srcData?.coverUrl || this.srcData?.srcList?.[this.#startFrameIdx] || this.srcData?.srcList?.[0];
     if (!src) {
       return;
     }
@@ -205,10 +209,12 @@ class ImsSpinner extends ImsBaseClass {
   #playInterval;
 
   #play() {
+    ImsSpinner.#keyTarget = this;
     this.#playStatusFlag = true;
     if (this.preview) {
-      this.#loadContents(this.srcData, true);
+      this.#startLoading();
     }
+    this.#playOnLoad = false;
     if (this.#playInterval) {
       window.clearInterval(this.#playInterval);
     }
@@ -221,7 +227,7 @@ class ImsSpinner extends ImsBaseClass {
       } else if (this.currentFrame === this.#imgArray.length - 1) {
         this.currentFrame = this._directionStep < 0 ? this.currentFrame - 1 : 0;
       }
-    }, this.srcData.speed);
+    }, this.#speed);
   }
 
   togglePlay() {
@@ -236,6 +242,7 @@ class ImsSpinner extends ImsBaseClass {
 
   #pause() {
     this.#playStatusFlag = false;
+    this.#playOnLoad = false;
     clearInterval(this.#playInterval);
   }
 
@@ -273,14 +280,12 @@ class ImsSpinner extends ImsBaseClass {
     this._zoomLevel += 0.2;
     this._panX = 0;
     this._panY = 0;
-    if (!this._rect) {
-      this._rect = this.getBoundingClientRect();
-    }
     this.#setCanvasTransforms();
     if (!this._zoomPanHandler) {
       this._zoomPanHandler = (e) => {
-        this._panX = Math.round((this._rect.left + (this._rect.width / 2) - e.clientX) / (10 / this._zoomLevel));
-        this._panY = Math.round((this._rect.top + (this._rect.height / 2) - e.clientY) / (10 / this._zoomLevel));
+        let rect = this.getBoundingClientRect();
+        this._panX = Math.round((rect.left + (rect.width / 2) - e.clientX) / (10 / this._zoomLevel));
+        this._panY = Math.round((rect.top + (rect.height / 2) - e.clientY) / (10 / this._zoomLevel));
         this.#setCanvasTransforms();
       };
     }
@@ -303,7 +308,7 @@ class ImsSpinner extends ImsBaseClass {
       }
       return;
     }
-    this.#loadContents(this.srcData, true);
+    this.#loadFrames();
   }
 
   #moveHandler = (e) => {
@@ -317,18 +322,23 @@ class ImsSpinner extends ImsBaseClass {
     this._collectedMovement += e.movementX;
   };
 
-  #moveEndHandler = () => {
-    window.onmousemove = null;
-    window.onmouseup = null;
+  #removeMoveListeners() {
+    window.removeEventListener('mousemove', this.#moveHandler);
+    window.removeEventListener('mouseup', this.#moveEndHandler);
     window.removeEventListener('touchmove', this.#moveHandler);
     window.removeEventListener('touchend', this.#moveEndHandler);
     window.removeEventListener('touchcancel', this.#moveEndHandler);
+  }
+
+  #moveEndHandler = () => {
+    this.#removeMoveListeners();
     this._moveInProgress = false;
     this._collectedMovement = (this._collectedMovement + this._lastCollectedMovement) / 2;
     this._inertiaFactor = 0.92;
   };
 
   #intervalInit = () => {
+    clearInterval(this._moveInterval);
     this._moveInterval = setInterval(() => {
       let sizeFactor = this._componentWidth / (this._componentWidth / 500);
       let movementProportion = this._collectedMovement / sizeFactor;
@@ -350,7 +360,7 @@ class ImsSpinner extends ImsBaseClass {
           this._collectedMovement = this._collectedMovement * this._inertiaFactor;
         }
       }
-    }, this.srcData.speed / 2);
+    }, this.#speed / 2);
   };
 
   #moveStartHandler = (e) => {
@@ -366,9 +376,9 @@ class ImsSpinner extends ImsBaseClass {
     this._moveFrame = this.currentFrame;
     let rect = this.getBoundingClientRect();
     this._componentWidth = rect.width;
-    window.onmousemove = this.#moveHandler;
-    window.onmouseup = this.#moveEndHandler;
 
+    window.addEventListener('mousemove', this.#moveHandler);
+    window.addEventListener('mouseup', this.#moveEndHandler);
     window.addEventListener('touchmove', this.#moveHandler, { passive: false });
     window.addEventListener('touchend', this.#moveEndHandler);
     window.addEventListener('touchcancel', this.#moveEndHandler);
@@ -380,20 +390,36 @@ class ImsSpinner extends ImsBaseClass {
 
   #localUid = UID.generate();
 
+  #yieldPlayback() {
+    if (this.srcData?.multiplePlay || !this.#playStatusFlag) {
+      return;
+    }
+    this.#showCover();
+    this.#playStatusFlag = false;
+  }
+
   #storageHandler = (e) => {
     if (e.key === 'IMS_CURRENT_PLAY' && window.localStorage.getItem('IMS_CURRENT_PLAY') !== this.#localUid) {
-      this.#showCover();
-      this.#playStatusFlag = false;
+      this.#yieldPlayback();
     }
   };
 
   #currentPlayHandler = (e) => {
-    if (this.srcData?.multiplePlay) {
+    if (e['detail'].uid !== this.#localUid) {
+      this.#yieldPlayback();
+    }
+  };
+
+  /** @param {KeyboardEvent} e */
+  #keyHandler = (e) => {
+    if (e.code !== 'Space' || ImsSpinner.#keyTarget !== this) {
       return;
     }
-    if (e['detail'].uid !== this.#localUid && this.#playStatusFlag) {
-      this.#showCover();
-      this.#playStatusFlag = false;
+    let isPageControl = e.composedPath().some((/** @type {any} */ el) => {
+      return el.isContentEditable || el.matches?.(KEYBOARD_CONTROLS);
+    });
+    if (!isPageControl) {
+      this.togglePlay();
     }
   };
 
@@ -402,27 +428,28 @@ class ImsSpinner extends ImsBaseClass {
     this.ref.sensor.onmousedown = this.#moveStartHandler;
     this.ref.sensor.addEventListener('touchstart', this.#moveStartHandler);
 
-    window.onkeyup = (e) => {
-      if (e.keyCode === 32) {
-        e.preventDefault();
-        this.togglePlay();
-      }
-    };
-
+    ImsSpinner.#keyTarget = this;
+    window.addEventListener('keyup', this.#keyHandler);
     window.addEventListener('storage', this.#storageHandler);
     window.addEventListener(CURRENT_PLAY_EVENT_NAME, this.#currentPlayHandler);
   }
 
   kill() {
-    this._imgLoadingInitialized = false;
     this.#imageReader.clear();
-    this.#playInterval && window.clearInterval(this.#playInterval);
+    this._lastLoadedFrame = null;
+    clearInterval(this.#playInterval);
+    clearInterval(this._moveInterval);
   }
 
   destroyCallback() {
     super.destroyCallback();
     this.kill();
     this.#imgArray = [];
+    this.#removeMoveListeners();
+    if (ImsSpinner.#keyTarget === this) {
+      ImsSpinner.#keyTarget = null;
+    }
+    window.removeEventListener('keyup', this.#keyHandler);
     window.removeEventListener('storage', this.#storageHandler);
     window.removeEventListener(CURRENT_PLAY_EVENT_NAME, this.#currentPlayHandler);
   }

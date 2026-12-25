@@ -1,4 +1,4 @@
-import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
+import { ImsBaseClass, ImsEvents } from '../../lib/ImsBaseClass.js';
 import { template } from './template.js';
 import { shadowCss } from './styles.js';
 import { loadSourceData } from '../../lib/loadSourceData.js';
@@ -19,12 +19,16 @@ export class ImsViewer extends ImsBaseClass {
       this.$[imsCtxName + '/fullscreen'] = !this.$[imsCtxName + '/fullscreen'];
     },
     onHotspotNavigate: (/** @type {HotspotSpot} */ spot) => {
+      let hotspots = spot.targetHotspotsData || '';
+      if (spot.targetSrcData === this.$.srcData && hotspots === (this.$.hotspots || '')) {
+        return;
+      }
       this.#history.push({
         srcData: this.$.srcData,
         hotspots: this.$.hotspots || '',
       });
       this.$.hasHistory = true;
-      this.$.hotspots = spot.targetHotspotsData || '';
+      this.$.hotspots = hotspots;
       this.$.srcData = spot.targetSrcData;
     },
   };
@@ -41,24 +45,44 @@ export class ImsViewer extends ImsBaseClass {
     });
   }
 
+  /** Only the last requested widget is shown */
+  #loadId = 0;
+
   /**
    * @param {string} srcDataUrl
    * @param {string} [hotspotsUrl]
    */
   async #loadWidget(srcDataUrl, hotspotsUrl) {
+    let loadId = ++this.#loadId;
     let oldWidget = this.querySelector(':scope > *');
     if (oldWidget) {
       await this.#fadeOut(oldWidget);
+      if (loadId !== this.#loadId) return;
     }
     this.innerHTML = '';
 
-    let srcData = await loadSourceData(srcDataUrl);
-    let overrideVersion = this.getAttribute('version');
-    let urlStr = this.$.urlTpl
-      .replaceAll('{{version}}', overrideVersion || srcData.version || 'latest')
-      .replaceAll('{{imsType}}', srcData.imsType);
-    await import(urlStr);
+    try {
+      let srcData = await loadSourceData(srcDataUrl);
+      let overrideVersion = this.getAttribute('version');
+      let urlStr = this.$.urlTpl
+        .replaceAll('{{version}}', overrideVersion || srcData.version || 'latest')
+        .replaceAll('{{imsType}}', srcData.imsType);
+      await import(urlStr);
+      if (loadId !== this.#loadId) return;
+      this.#showWidget(srcData, hotspotsUrl, !!oldWidget);
+    } catch (error) {
+      if (loadId !== this.#loadId) return;
+      this.onError(error);
+      this.emit(ImsEvents.ERROR, { error });
+    }
+  }
 
+  /**
+   * @param {any} srcData
+   * @param {string} hotspotsUrl
+   * @param {boolean} fadeIn
+   */
+  #showWidget(srcData, hotspotsUrl, fadeIn) {
     let imsTypeEl = document.createElement(`ims-${srcData.imsType}`);
     let elAttributes = [...this.attributes];
     let castAttr = elAttributes.find(attr => attr.name === 'cast-next');
@@ -75,7 +99,7 @@ export class ImsViewer extends ImsBaseClass {
     let url = URL.createObjectURL(blob);
     imsTypeEl.setAttribute('src-data', url);
 
-    if (oldWidget) {
+    if (fadeIn) {
       imsTypeEl.setAttribute('fading-in', '');
     }
     this.appendChild(imsTypeEl);
@@ -86,7 +110,7 @@ export class ImsViewer extends ImsBaseClass {
       imsTypeEl.appendChild(hotEl);
     }
 
-    if (oldWidget) {
+    if (fadeIn) {
       requestAnimationFrame(() => {
         imsTypeEl.removeAttribute('fading-in');
       });
@@ -123,6 +147,7 @@ export class ImsViewer extends ImsBaseClass {
   }
 
   destroyCallback() {
+    this.#loadId++;
     ResizeController.remove(this);
   }
 }

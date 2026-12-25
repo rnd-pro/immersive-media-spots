@@ -10,7 +10,7 @@ export const styles = css`
 
 .spot {
   position: absolute;
-  pointer-events: auto;
+  pointer-events: none;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -30,6 +30,7 @@ export const styles = css`
 
   &[visible] {
     opacity: 1;
+    pointer-events: auto;
   }
 
   &::before {

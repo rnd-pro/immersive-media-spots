@@ -54,6 +54,19 @@ export const styles = css`
     }
   }
 }
+:host([no-ui]) ims-video-toolbar {
+  display: none;
+}
+:host([fullscreen]) {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  z-index: 999999;
+}
 :host([playback]) ims-video-toolbar {
   opacity: .1;
 }

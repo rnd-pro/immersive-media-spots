@@ -1,4 +1,4 @@
-import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
+import { ImsBaseClass, ImsEvents } from '../../lib/ImsBaseClass.js';
 import { ImsModelData } from './ImsModelData.js';
 import * as THREE from 'three';
 import { template } from './template.js';
@@ -112,6 +112,7 @@ export class ImsModel extends ImsBaseClass {
   }
 
   async init() {
+    this.#dispose();
     this.#renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: true,
@@ -153,12 +154,16 @@ export class ImsModel extends ImsBaseClass {
     if (modelUrl) {
       try {
         let resp = await fetch(modelUrl);
+        if (!resp.ok) {
+          throw new Error(`Model request failed with status ${resp.status}: ${modelUrl}`);
+        }
         let buffer = await resp.arrayBuffer();
         this.#model = await this.#loadGLTF(this.#scene, buffer);
         this.#autoRotate = this.srcData.autoplay !== false;
         this.ref.toolbar.$.playStateIcon = this.#autoRotate ? 'pause' : 'play';
       } catch (err) {
         this.onError(err);
+        this.emit(ImsEvents.ERROR, { error: err });
       }
     }
 
@@ -209,10 +214,24 @@ export class ImsModel extends ImsBaseClass {
     this.$.onPlayPause();
   }
 
+  #dispose() {
+    this.#renderer?.setAnimationLoop(null);
+    this.#model?.traverse((/** @type {any} */ node) => {
+      node.geometry?.dispose();
+      for (let material of [node.material].flat()) {
+        Object.values(material || {}).forEach((/** @type {any} */ value) => {
+          value?.isTexture && value.dispose();
+        });
+        material?.dispose();
+      }
+    });
+    this.#model = null;
+    this.#renderer?.dispose();
+  }
+
   destroyCallback() {
     super.destroyCallback();
-    this.#renderer?.setAnimationLoop(null);
-    this.#renderer?.dispose();
+    this.#dispose();
     document.removeEventListener('pointermove', this.#onPointerMove);
     document.removeEventListener('pointerup', this.#onPointerUp);
   }

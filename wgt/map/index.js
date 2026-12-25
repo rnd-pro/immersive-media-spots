@@ -58,6 +58,7 @@ export class ImsMap extends ImsBaseClass {
   dataClass = ImsMapData;
 
   init$ = {
+    credit: '',
     onZoomIn: () => this.onZoomIn(),
     onZoomOut: () => this.onZoomOut(),
   }
@@ -67,10 +68,13 @@ export class ImsMap extends ImsBaseClass {
 
   async init() {
     let sheet = await getLeafletSheet();
-    this.shadowRoot.adoptedStyleSheets = [
-      ...this.shadowRoot.adoptedStyleSheets,
-      sheet,
-    ];
+    if (!this.shadowRoot.adoptedStyleSheets.includes(sheet)) {
+      this.shadowRoot.adoptedStyleSheets = [
+        ...this.shadowRoot.adoptedStyleSheets,
+        sheet,
+      ];
+    }
+    this.#map?.remove();
 
     let container = this.ref.mapContainer;
     let center = this.srcData.center || [0, 0];
@@ -86,9 +90,9 @@ export class ImsMap extends ImsBaseClass {
       zoomControl: false,
     });
 
-    new TileLayer(tileUrl, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(this.#map);
+    let tiles = new TileLayer(tileUrl).addTo(this.#map);
+    // Leaflet supplies the credit that the OSM license requires for its tiles
+    this.$.credit = tiles.getAttribution() || '';
 
     if (this.srcData.markers?.length) {
       for (let m of this.srcData.markers) {

@@ -1,7 +1,8 @@
-import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
+import { ImsBaseClass, ImsEvents } from '../../lib/ImsBaseClass.js';
 import { ImsAudioData } from './ImsAudioData.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
+import { formatTime } from '../../lib/formatTime.js';
 
 export class ImsAudio extends ImsBaseClass {
 
@@ -87,32 +88,19 @@ export class ImsAudio extends ImsBaseClass {
     this.$.volIcon = this.#audio.muted ? 'mute' : 'unmute';
   }
 
-  /**
-   * @param {number} seconds
-   */
-  #timeFmt(seconds) {
-    let mins = Math.floor(seconds / 60);
-    let secs = Math.floor(seconds % 60);
-    return `${mins < 10 ? '0' + mins : mins}:${secs < 10 ? '0' + secs : secs}`;
-  }
-
   get hotspotState() {
     return { time: this.#audio?.currentTime ?? 0 };
   }
 
-  #drawWaveform() {
-    if (!this.canvas || !this.#analyser) return;
-    let ctx = this.ctx2d;
-    let w = this.canvas.width;
-    let h = this.canvas.height;
-
+  /**
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {number} w
+   * @param {number} h
+   */
+  #drawWaveform(ctx, w, h) {
     this.#analyser.getFloatTimeDomainData(this.#waveformData);
 
-    ctx.clearRect(0, 0, w, h);
-
-    // Waveform
-    let waveColor = this.srcData?.waveformColor || 'rgba(255, 255, 255, 0.3)';
-    ctx.strokeStyle = waveColor;
+    ctx.strokeStyle = this.srcData?.waveformColor || 'rgba(255, 255, 255, 0.3)';
     ctx.lineWidth = 2;
     ctx.beginPath();
 
@@ -129,90 +117,102 @@ export class ImsAudio extends ImsBaseClass {
       x += sliceWidth;
     }
     ctx.stroke();
+  }
 
-    // Progress
-    if (this.#audio && this.#audio.duration) {
-      let progress = this.#audio.currentTime / this.#audio.duration;
-      let progressColor = this.srcData?.progressColor || 'rgba(79, 195, 247, 0.5)';
-      ctx.fillStyle = progressColor;
-      ctx.fillRect(0, 0, w * progress, h);
+  #draw = () => {
+    if (!this.canvas) return;
+    let ctx = this.ctx2d;
+    let w = this.canvas.width;
+    let h = this.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (this.#analyser) {
+      this.#drawWaveform(ctx, w, h);
     }
 
-    this.#rafId = requestAnimationFrame(() => this.#drawWaveform());
+    // Progress
+    if (this.#audio?.duration) {
+      let progress = this.#audio.currentTime / this.#audio.duration;
+      ctx.fillStyle = this.srcData?.progressColor || 'rgba(79, 195, 247, 0.5)';
+      ctx.fillRect(0, 0, w * progress, h);
+    }
+    this.onRender();
+
+    this.#rafId = requestAnimationFrame(this.#draw);
+  }
+
+  /** Lazy init on a user gesture */
+  #initAnalyser() {
+    // Web Audio outputs silence for cross-origin media without CORS headers,
+    // so such a source keeps playing directly, without the waveform
+    if (this.#audioCtx || !this.#audio.crossOrigin) return;
+    this.#audioCtx = new AudioContext();
+    this.#analyser = this.#audioCtx.createAnalyser();
+    this.#analyser.fftSize = 2048;
+    this.#waveformData = new Float32Array(this.#analyser.frequencyBinCount);
+    let source = this.#audioCtx.createMediaElementSource(this.#audio);
+    source.connect(this.#analyser);
+    this.#analyser.connect(this.#audioCtx.destination);
+  }
+
+  #seekHandler = (e) => {
+    if (!this.#audio?.duration) return;
+    let rect = this.canvas.getBoundingClientRect();
+    let ratio = (e.clientX - rect.left) / rect.width;
+    this.#audio.currentTime = ratio * this.#audio.duration;
   }
 
   init() {
-    this.#audio = new Audio();
+    this.#dispose();
     let audioSrc = this.srcData.srcList?.[0];
     if (!audioSrc) return;
-    try {
-      let srcUrl = new URL(audioSrc, location.href);
-      if (srcUrl.origin === location.origin) {
-        this.#audio.crossOrigin = 'anonymous';
+
+    let audio = new Audio();
+    this.#audio = audio;
+    audio.crossOrigin = 'anonymous';
+    audio.autoplay = !!this.srcData.autoplay;
+    audio.loop = this.srcData.loop || false;
+
+    audio.addEventListener('error', () => {
+      if (audio !== this.#audio) return;
+      if (audio.crossOrigin) {
+        audio.crossOrigin = null;
+        audio.src = audioSrc;
+        return;
       }
-    } catch (e) {
-      // relative URL — same origin
-      this.#audio.crossOrigin = 'anonymous';
-    }
+      let error = new Error(`Audio loading failed: ${audioSrc}`);
+      this.onError(error);
+      this.emit(ImsEvents.ERROR, { error });
+    });
 
-
-
-    this.#audio.src = audioSrc;
-    this.#audio.loop = this.srcData.loop || false;
-
-    this.#audio.addEventListener('loadedmetadata', () => {
-      this.$.totalTime = this.#timeFmt(this.#audio.duration);
+    audio.addEventListener('loadedmetadata', () => {
+      this.$.totalTime = formatTime(audio.duration);
       this.$.progress = 100;
     });
 
-    this.#audio.addEventListener('timeupdate', () => {
-      this.$.currentTime = this.#timeFmt(this.#audio.currentTime);
+    audio.addEventListener('timeupdate', () => {
+      this.$.currentTime = formatTime(audio.currentTime);
     });
 
-    this.#audio.addEventListener('play', () => {
+    audio.addEventListener('play', () => {
       this.$.ppIcon = 'pause';
-      // Lazy init AudioContext on user gesture
-      if (!this.#audioCtx) {
-        try {
-          this.#audioCtx = new AudioContext();
-          this.#analyser = this.#audioCtx.createAnalyser();
-          this.#analyser.fftSize = 2048;
-          this.#waveformData = new Float32Array(this.#analyser.frequencyBinCount);
-          let source = this.#audioCtx.createMediaElementSource(this.#audio);
-          source.connect(this.#analyser);
-          this.#analyser.connect(this.#audioCtx.destination);
-        } catch (e) {
-          // Cross-origin audio — waveform unavailable
-          this.#audioCtx = null;
-        }
-      }
-      this.#drawWaveform();
-    });
-
-    this.#audio.addEventListener('pause', () => {
-      this.$.ppIcon = 'play';
+      this.#initAnalyser();
       cancelAnimationFrame(this.#rafId);
+      this.#draw();
     });
 
-    this.#audio.addEventListener('ended', () => {
-      this.$.ppIcon = 'play';
-      cancelAnimationFrame(this.#rafId);
-    });
+    for (let eventName of ['pause', 'ended']) {
+      audio.addEventListener(eventName, () => {
+        this.$.ppIcon = 'play';
+        cancelAnimationFrame(this.#rafId);
+      });
+    }
 
-    // Click to seek
-    this.canvas.addEventListener('click', (e) => {
-      if (!this.#audio.duration) return;
-      let rect = this.canvas.getBoundingClientRect();
-      let ratio = (e.clientX - rect.left) / rect.width;
-      this.#audio.currentTime = ratio * this.#audio.duration;
-    });
+    audio.src = audioSrc;
 
+    this.canvas.addEventListener('click', this.#seekHandler);
     this.canvas.width = this.rect.width;
     this.canvas.height = 80;
-
-    if (this.srcData.autoplay) {
-      this.#audio.play().catch(() => {});
-    }
   }
 
   onResize = () => {
@@ -222,11 +222,18 @@ export class ImsAudio extends ImsBaseClass {
     }
   }
 
-  destroyCallback() {
-    super.destroyCallback();
+  #dispose() {
     cancelAnimationFrame(this.#rafId);
     this.#audio?.pause();
+    this.#audio = null;
     this.#audioCtx?.close();
+    this.#audioCtx = null;
+    this.#analyser = null;
+  }
+
+  destroyCallback() {
+    super.destroyCallback();
+    this.#dispose();
   }
 }
 

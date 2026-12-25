@@ -24,11 +24,29 @@ export class ImsHotspots extends Symbiote {
     });
     this.sub('srcData', async (url) => {
       if (!url) return;
-      let data = await loadSourceData(url);
-      this.#spotDefs = data.spots || [];
-      this.#render();
-      this.#startStateLoop();
+      try {
+        let data = await loadSourceData(url);
+        if (!this.isConnected || url !== this.$['srcData']) return;
+        this.#spotDefs = data.spots || [];
+        this.#render();
+        this.#startStateLoop();
+      } catch (error) {
+        console.error(`[IMS] Error in <${this.localName}>:`, error);
+        this.#emit('ims-error', { error });
+      }
     });
+  }
+
+  /**
+   * @param {string} eventName
+   * @param {any} detail
+   */
+  #emit(eventName, detail) {
+    this.dispatchEvent(new CustomEvent(eventName, {
+      detail,
+      bubbles: true,
+      composed: true,
+    }));
   }
 
   #render() {
@@ -54,6 +72,10 @@ export class ImsHotspots extends Symbiote {
    * @param {HotspotSpot} spot
    */
   #onSpotClick(spot) {
+    this.#emit('ims-hotspot-click', spot);
+    if (spot.emit) {
+      this.#emit(spot.emit, spot);
+    }
     if (spot.action) {
       let bound = this.$['^' + spot.action];
       if (typeof bound === 'function') {
@@ -90,6 +112,7 @@ export class ImsHotspots extends Symbiote {
   }
 
   #startStateLoop() {
+    cancelAnimationFrame(this.#rafId);
     let update = () => {
       this.#updateSpots();
       this.#rafId = requestAnimationFrame(update);

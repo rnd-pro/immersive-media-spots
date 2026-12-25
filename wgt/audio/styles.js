@@ -17,6 +17,9 @@ canvas {
   height: 80px;
   cursor: pointer;
 }
+:host([no-ui]) ims-audio-toolbar {
+  display: none;
+}
 :host([fullscreen]) {
   position: fixed !important;
   top: 0 !important;

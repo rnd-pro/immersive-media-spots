@@ -3,6 +3,7 @@ import { ImsPanoData } from './ImsPanoData.js';
 import * as THREE from 'three';
 import { template } from './template.js';
 import { styles } from './styles.js';
+import { imsCtxName } from '../../lib/imsCtxName.js';
 
 export class ImsPano extends ImsBaseClass {
 
@@ -84,7 +85,7 @@ export class ImsPano extends ImsBaseClass {
   }
 
   #onDocumentMouseWheel = (e) => {
-    if (!this.$.fullscreen) {
+    if (!this.$[imsCtxName + '/fullscreen']) {
       return;
     }
     e.preventDefault();
@@ -98,6 +99,9 @@ export class ImsPano extends ImsBaseClass {
     this.canvas.width = rect.width;
     this.canvas.height = rect.height;
     super.onResize();
+    if (!this.#renderer) {
+      return;
+    }
     this.#renderer.setSize(rect.width, rect.height);
     this.#camera.aspect = rect.width / rect.height;
     this.#camera.fov = this.srcData.fov || 80;
@@ -105,6 +109,7 @@ export class ImsPano extends ImsBaseClass {
   }
 
   init() {
+    this.#dispose();
     this.#renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
     });
@@ -163,13 +168,19 @@ export class ImsPano extends ImsBaseClass {
     this.$.onPlayPause();
   }
 
+  #dispose() {
+    this.#renderer?.setAnimationLoop(null);
+    this.#pano?.geometry.dispose();
+    this.#pano?.material.map?.dispose();
+    this.#pano?.material.dispose();
+    this.#renderer?.dispose();
+  }
+
   destroyCallback() {
     super.destroyCallback();
-    this.#renderer.setAnimationLoop(null);
-    this.#pano.geometry.dispose();
-    this.#pano.material.map?.dispose();
-    this.#pano.material.dispose();
-    this.#renderer.dispose();
+    this.#dispose();
+    document.removeEventListener('pointermove', this.#onPointerMove);
+    document.removeEventListener('pointerup', this.#onPointerUp);
   }
 }
 

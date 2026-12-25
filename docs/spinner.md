@@ -24,7 +24,7 @@
   "urlTemplate": "https://cdn.example.com/images/{UID}/{VARIANT}",
   "variants": ["120", "320", "640", "860", "1024", "1200", "2048"],
   "autoplay": true,
-  "startFrame": 0,
+  "startFrame": 1,
   "isCycled": true,
   "speed": 50,
   "showCover": true,
@@ -44,13 +44,13 @@
 | `imsType` | `string` | `'spinner'` | Widget type identifier |
 | `srcList` | `string[]` | — | Frame image URLs |
 | `autoplay` | `boolean` | `false` | Start playing on load |
-| `startFrame` | `number` | `0` | Initial frame index |
+| `startFrame` | `number` | `1` | Initial frame number, counted from 1 |
 | `invertDirection` | `boolean` | `false` | Reverse drag direction |
 | `showCover` | `boolean` | `false` | Show cover image before interaction |
 | `coverUrl` | `string` | — | Custom cover image URL |
 | `speed` | `number` | `50` | Playback interval (ms) |
 | `multiplePlay` | `boolean` | `false` | Allow multiple spinners to play simultaneously |
-| `hideUi` | `boolean` | `false` | Hide toolbar |
+| `hideUi` | `boolean` | `false` | Hide toolbar and start playing right away |
 | `urlTemplate` | `string` | — | URL template with `{UID}` and `{VARIANT}` placeholders |
 | `variants` | `string[]` | — | Available size variants |
 

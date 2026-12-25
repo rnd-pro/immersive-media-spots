@@ -2,6 +2,7 @@ import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
 import { DIFF_STYLES } from './styles.js';
 import { DIFF_TPL } from './template.js';
 import { ImsDiffData } from './ImsDiffData.js';
+import { ImageReader } from '../../lib/ImageReader.js';
 
 class ImsDiff extends ImsBaseClass {
 
@@ -44,33 +45,15 @@ class ImsDiff extends ImsBaseClass {
   /** @type {number} */
   #animRafId = 0;
 
+  #imageReader = new ImageReader();
+
   #loadImages() {
-    let total = this.srcData.srcList.length;
-    let loaded = 0;
-    this.srcData.srcList.forEach((imgUrl, idx) => {
-      let img = this.#images[idx] || new Image();
-      if (!this.#images[idx]) {
-        this.#images.push(img);
-        this.$.progress = 0;
-      }
-      if (img.src !== imgUrl) {
-        img.onload = () => {
-          loaded++;
-          this.$.progress = (loaded / total) * 100;
-          if (loaded === total) {
-            window.setTimeout(() => {
-              this.#start();
-            });
-          }
-        };
-        img.src = imgUrl;
-      } else {
-        loaded++;
+    this.#imageReader.read(this.#images, this.srcData.srcList, (progress) => {
+      this.$.progress = progress;
+      if (progress === 100) {
+        this.#start();
       }
     });
-    if (loaded === total) {
-      this.#redraw();
-    }
   }
 
   onResize() {
@@ -79,23 +62,27 @@ class ImsDiff extends ImsBaseClass {
   }
 
   init() {
+    this.stopAnimate();
+    this.#imageReader.clear();
+    this.#currentIdx = 0;
+    this.$.progress = 0;
     this.$.mode = this.srcData.mode || 'slider';
     this.$.isVertical = this.srcData.orientation === 'vertical';
-    this.#share = (this.srcData.startPosition || 50) / 100;
+    this.#share = (this.srcData.startPosition ?? 50) / 100;
     this.$.hasPairs = this.srcData.srcList.length > 2;
-    if (this.$.isVertical) {
-      this.setAttribute('vertical', '');
-    }
+    this.toggleAttribute('vertical', this.$.isVertical);
     this.#loadImages();
   }
 
   #redraw() {
-    this.#updateSlider();
     if (this.$.mode === 'onion') {
       this.#drawOnion(this.#currentIdx, this.#share);
     } else {
       this.#drawSlider(this.#currentIdx, this.#share);
     }
+    // The canvas size depends on the drawn image, so the slider goes last
+    this.#updateSlider();
+    this.onRender();
   }
 
   #updateSlider() {
@@ -121,25 +108,12 @@ class ImsDiff extends ImsBaseClass {
     if (e.type === 'touchmove') {
       e = e.touches[0];
     }
-    if (this.$.mode === 'onion') {
-      let rect = this.canvas.getBoundingClientRect();
-      this.#share = this.$.isVertical
-        ? Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
-        : Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      this.#drawOnion(this.#currentIdx, this.#share);
-    } else {
-      let rect = this.cnvRect;
-      if (this.$.isVertical) {
-        let top = e.clientY - rect.top;
-        this.ref.slider.style.top = `${top + this.canvas.offsetTop}px`;
-        this.#share = top / rect.height;
-      } else {
-        let left = e.clientX - rect.left;
-        this.ref.slider.style.left = `${left + this.canvas.offsetLeft}px`;
-        this.#share = left / rect.width;
-      }
-      this.#drawSlider(this.#currentIdx, this.#share);
-    }
+    let rect = this.canvas.getBoundingClientRect();
+    let share = this.$.isVertical
+      ? (e.clientY - rect.top) / rect.height
+      : (e.clientX - rect.left) / rect.width;
+    this.#share = Math.max(0, Math.min(1, share));
+    this.#redraw();
   }
 
   #mUpHandler = () => {
@@ -148,7 +122,6 @@ class ImsDiff extends ImsBaseClass {
   }
 
   #mDownHandler = () => {
-    this.cnvRect = this.canvas.getBoundingClientRect();
     this.canvas.addEventListener('mousemove', this.#mMoveHandler);
     this.canvas.addEventListener('mouseup', this.#mUpHandler);
     this.canvas.addEventListener('touchmove', this.#mMoveHandler);
@@ -184,38 +157,21 @@ class ImsDiff extends ImsBaseClass {
     this.canvas.width = w;
     this.canvas.height = h;
 
-    this.ctx2d.drawImage(img1, 0, 0, w, h);
+    let ctx = this.ctx2d;
+    ctx.drawImage(img1, 0, 0, w, h);
 
-    if (this.$.isVertical) {
-      let splitY = Math.round(h * k);
-      this.ctx2d.clearRect(0, splitY, w, h - splitY);
-      this.ctx2d.drawImage(img2, 0, splitY, w, h - splitY, 0, splitY, w, h - splitY);
-    } else {
-      let w2 = img2.width;
-      let h2 = img2.height;
-      let imgAspect = w2 / h2;
-      let containerAspect = this.canvas.width / this.canvas.height;
-      let containVertical = imgAspect < containerAspect;
-      if (containVertical) {
-        w2 = w2 * containerAspect / imgAspect;
-      }
-      let gap = w2 * (1 - k);
-      let renderedWidth, renderedHeight;
-      if (containVertical) {
-        renderedHeight = this.canvas.height;
-        renderedWidth = renderedHeight * imgAspect;
-      } else {
-        renderedWidth = this.canvas.width;
-        renderedHeight = renderedWidth / imgAspect;
-      }
-      let leftOffset = containVertical ? (this.canvas.width - renderedWidth) / 2 : 0;
-      let sx = w2 - gap - leftOffset;
-      let sy = 0;
-      let sWidth = img2.width - sx;
-      let sHeight = h2;
-      this.ctx2d.clearRect(sx, sy, sWidth, sHeight);
-      this.ctx2d.drawImage(img2, sx, sy, sWidth, sHeight, sx, 0, sWidth, sHeight);
-    }
+    let splitX = this.$.isVertical ? 0 : Math.round(w * k);
+    let splitY = this.$.isVertical ? Math.round(h * k) : 0;
+    let scale = Math.min(w / img2.width, h / img2.height);
+    let w2 = img2.width * scale;
+    let h2 = img2.height * scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(splitX, splitY, w - splitX, h - splitY);
+    ctx.clip();
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img2, (w - w2) / 2, (h - h2) / 2, w2, h2);
+    ctx.restore();
   }
 
   /**
@@ -321,16 +277,14 @@ class ImsDiff extends ImsBaseClass {
   /** Toggle orientation between horizontal and vertical */
   toggleOrientation() {
     this.$.isVertical = !this.$.isVertical;
-    if (this.$.isVertical) {
-      this.setAttribute('vertical', '');
-    } else {
-      this.removeAttribute('vertical');
-    }
+    this.toggleAttribute('vertical', this.$.isVertical);
     this.#redraw();
   }
 
   destroyCallback() {
+    super.destroyCallback();
     this.stopAnimate();
+    this.#imageReader.clear();
     this.canvas.removeEventListener('mousedown', this.#mDownHandler);
     this.canvas.removeEventListener('mouseout', this.#mOutHandler);
     this.canvas.removeEventListener('touchstart', this.#mDownHandler);

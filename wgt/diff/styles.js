@@ -45,6 +45,10 @@ export const DIFF_STYLES = css`
     height: 1px;
   }
 
+  :host([no-ui]) ims-diff-toolbar {
+    display: none;
+  }
+
   :host([fullscreen]) {
     position: fixed !important;
     top: 0 !important;

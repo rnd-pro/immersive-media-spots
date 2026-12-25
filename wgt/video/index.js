@@ -2,6 +2,7 @@ import ImsBaseClass from '../../lib/ImsBaseClass.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
 import { ImsVideoData } from './ImsVideoData.js';
+import { formatTime } from '../../lib/formatTime.js';
 // @ts-expect-error
 import { Hls } from 'hls.js/dist/hls.mjs';
 
@@ -18,6 +19,8 @@ import { Hls } from 'hls.js/dist/hls.mjs';
 export class ImsVideo extends ImsBaseClass {
 
   dataClass = ImsVideoData;
+
+  #hls = null;
 
   togglePlay() {
     if (this.#video.paused || this.#video.ended) {
@@ -39,22 +42,22 @@ export class ImsVideo extends ImsBaseClass {
     }
   }
 
+  /** @param {boolean} muted */
+  #setMuted(muted) {
+    this.#video.muted = muted;
+    this.$.volIcon = muted ? 'mute' : 'unmute';
+    this.$.volumeDisabled = muted;
+  }
+
   toggleSound() {
-    if (this.$.volIcon === 'unmute') {
-      this.$.volIcon = 'mute';
-      this.$.volumeDisabled = true;
-      this.#video.muted = true;
-    } else {
-      this.$.volIcon = 'unmute';
-      this.$.volumeDisabled = false;
-      this.#video.muted = false;
-    }
+    this.#setMuted(!this.#video.muted);
   }
 
   setVolume(val) {
     window.localStorage.setItem(ImsVideo.is + ':volume', val);
     let volume = val ? val / 100 : 0;
     this.#video.volume = volume;
+    this.$.volumeValue = val;
   }
 
   /** Start playback */
@@ -85,7 +88,7 @@ export class ImsVideo extends ImsBaseClass {
     progressCssWidth: '0',
     noSubtitles: true,
     volumeDisabled: false,
-    volumeValue: 0,
+    volumeValue: 100,
     onPP: () => {
       this.togglePlay();
     },
@@ -117,19 +120,6 @@ export class ImsVideo extends ImsBaseClass {
     return attrs.join(' ');
   }
 
-  /**
-   * @param {Number} seconds
-   */
-  #timeFmt(seconds) {
-    // TODO: add hours
-    let date = new Date(Math.round(seconds) * 1000);
-    return [date.getMinutes(), date.getSeconds()]
-      .map((n) => {
-        return n < 10 ? '0' + n : n;
-      })
-      .join(':');
-  }
-
   #initTracks() {
     [...this.#video.textTracks].forEach((track) => {
       track.mode = 'hidden';
@@ -140,22 +130,30 @@ export class ImsVideo extends ImsBaseClass {
   }
 
   #castAttributes() {
-    let toCast = ['autoplay', 'loop', 'muted'];
-    [...this.attributes].forEach((attr) => {
-      if (toCast.includes(attr.name)) {
-        this.#video.setAttribute(attr.name, attr.value);
-      }
-    });
+    if (this.hasAttribute('loop')) {
+      this.#video.loop = true;
+    }
+    // The `muted` attribute of a media element has no effect after its creation
+    if (this.hasAttribute('muted')) {
+      this.#setMuted(true);
+    }
   }
 
   init() {
-    if (this.srcData.coverUrl) {
-      this.#video.poster = this.srcData.coverUrl;
-    }
+    this.#hls?.destroy();
+    this.#hls = null;
+    this.#video.removeAttribute('src');
+    this.#video.poster = this.srcData.coverUrl || '';
+    this.#video.autoplay = !!this.srcData.autoplay;
     if (this.srcData.hlsSrc) {
-      let hls = new Hls();
-      hls.loadSource(this.srcData.hlsSrc);
-      hls.attachMedia(this.#video);
+      if (Hls.isSupported()) {
+        this.#hls = new Hls();
+        this.#hls.loadSource(this.srcData.hlsSrc);
+        this.#hls.attachMedia(this.#video);
+      } else {
+        // Browsers without Media Source Extensions, such as older iOS, play HLS natively
+        this.#video.src = this.srcData.hlsSrc;
+      }
       this.$.noSubtitles = !this.srcData.hlsSubtitles;
     } else {
       let html = '';
@@ -163,14 +161,15 @@ export class ImsVideo extends ImsBaseClass {
         html += /*html*/ `<source ${this.#desc2attrs(srcDesc)}>`;
       });
       
-      if (this.srcData?.tracks?.length) {
-        this.$.noSubtitles = false;
+      this.$.noSubtitles = !this.srcData.tracks?.length;
+      if (!this.$.noSubtitles) {
         this.srcData.tracks.forEach((trackDesc) => {
           html += /*html*/ `<track ${this.#desc2attrs(trackDesc)}>`;
         });
       }
 
-      this.#video.innerHTML += html;
+      this.#video.innerHTML = html;
+      this.#video.load();
       this.#initTracks();
     }
 
@@ -207,8 +206,8 @@ export class ImsVideo extends ImsBaseClass {
     });
 
     this.#video.addEventListener('loadedmetadata', (e) => {
-      this.$.currentTime = this.#timeFmt(this.#video.currentTime);
-      this.$.totalTime = this.#timeFmt(this.#video.duration);
+      this.$.currentTime = formatTime(this.#video.currentTime);
+      this.$.totalTime = formatTime(this.#video.duration);
       if (!this.#video?.textTracks?.[0]?.cues) return;
       Array.from(this.#video.textTracks[0].cues).forEach((cue) => {
         // @ts-ignore
@@ -219,15 +218,19 @@ export class ImsVideo extends ImsBaseClass {
     this.#video.addEventListener('timeupdate', (e) => {
       let perc = Math.round(100 * (this.#video.currentTime / this.#video.duration));
       this.$.progressCssWidth = perc + '%';
-      this.$.currentTime = this.#timeFmt(this.#video.currentTime);
+      this.$.currentTime = formatTime(this.#video.currentTime);
     });
 
     let volume = window.localStorage.getItem(ImsVideo.is + ':volume');
     if (volume) {
-      let vol = parseFloat(volume);
-      this.setVolume(vol);
-      this.$.volumeValue = vol;
+      this.setVolume(parseFloat(volume));
     }
+  }
+
+  destroyCallback() {
+    super.destroyCallback();
+    this.#hls?.destroy();
+    this.#hls = null;
   }
 }
 
@@ -235,3 +238,6 @@ ImsVideo.shadowStyles = styles;
 ImsVideo.template = template;
 
 ImsVideo.reg('ims-video');
+
+export { ImsVideoData };
+export default ImsVideo;
