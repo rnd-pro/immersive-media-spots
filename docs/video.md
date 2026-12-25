@@ -48,6 +48,7 @@ Video player with HLS support, captions, and custom controls.
 | `hlsSubtitles` | `boolean` | `false` | Enable HLS subtitles |
 | `tracks` | `object[]` | — | Text track descriptors (`{ src, kind, srclang, label }`) |
 | `coverUrl` | `string` | — | Poster image URL |
+| `showCover` | `boolean` | `true` | Show the poster image before playback |
 | `hideUi` | `boolean` | `false` | Hide custom controls |
 | `autoplay` | `boolean` | `false` | Auto-play config |
 

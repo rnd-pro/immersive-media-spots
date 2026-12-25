@@ -57,7 +57,7 @@ test.describe('shared lifecycle', () => {
         widgets: [type],
         body: `<ims-${type} src-data="data.json"></ims-${type}>`,
         data: {
-          'data.json': { imsType: type, srcList: imageList(2) },
+          'data.json': { imsType: type, dispatchEvents: true, srcList: imageList(2) },
         },
       });
       await page.waitForSelector(`ims-${type}[active]`);
@@ -144,7 +144,7 @@ test.describe('shared lifecycle', () => {
       body: `<script>
           document.addEventListener('ims-error', (e) => { window.imsError = e.detail.error.message; });
         </script>
-        <ims-gallery src-data="missing.json"></ims-gallery>`,
+        <ims-gallery src-data="missing.json" dispatch-events></ims-gallery>`,
     });
     await expect.poll(() => page.evaluate(() => window['imsError'])).toContain('404');
   });
@@ -198,7 +198,7 @@ test.describe('shared lifecycle', () => {
           window.imsErrors = [];
           document.addEventListener('ims-error', (e) => { window.imsErrors.push(e.detail.error.message); });
         </script>
-        ${types.map((type) => `<ims-${type} src-data="${type}.json"></ims-${type}>`).join('\n')}`,
+        ${types.map((type) => `<ims-${type} src-data="${type}.json" dispatch-events></ims-${type}>`).join('\n')}`,
       data: {
         'map.json': { imsType: 'map', center: [0, 0], zoom: 3, tileUrl: '/fixture/img/0/256' },
         'map-next.json': { imsType: 'map', center: [10, 10], zoom: 4, tileUrl: '/fixture/img/0/256' },
@@ -743,7 +743,7 @@ test.describe('hotspots and navigation', () => {
       body: `<script>
           document.addEventListener('ims-error', () => { window.imsError = true; });
         </script>
-        <ims-viewer src-data="missing.json"></ims-viewer>`,
+        <ims-viewer src-data="missing.json" dispatch-events></ims-viewer>`,
     });
     await expect.poll(() => page.evaluate(() => window['imsError'])).toBe(true);
     expect(errors).toEqual([]);

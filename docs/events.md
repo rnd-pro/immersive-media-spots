@@ -1,12 +1,30 @@
 # Events
 
-All IMS widgets emit standard lifecycle events via `CustomEvent`. Enable with `dispatchEvents: true` in config or listen directly on the widget element.
+IMS widgets emit standard lifecycle events via `CustomEvent`. The events are off by default. Turn them on in the config:
+
+```json
+{
+  "dispatchEvents": true
+}
+```
+
+Or with an attribute, which overrides the config:
+
+```html
+<ims-spinner src-data="data.json" dispatch-events></ims-spinner>
+```
+
+If the config itself fails to load, `ims-error` fires only with the attribute.
+
+Up to version 1.3 the events fired regardless of this option. Pages that listen to them need to turn it on.
+
+Events of `ims-hotspots` do not depend on this option (see [hotspots.md](./hotspots.md)).
 
 ## Event Types
 
 | Event | Constant | Detail | Description |
 |---|---|---|---|
-| `ims-load` | `ImsEvents.LOAD` | `{ progress: number }` | Data loading started |
+| `ims-load` | `ImsEvents.LOAD` | `{ progress: number }` | The config is read, the media starts to load |
 | `ims-ready` | `ImsEvents.READY` | `{ srcData }` | Widget initialized and ready |
 | `ims-error` | `ImsEvents.ERROR` | `{ error }` | Loading or initialization error |
 | `ims-resize` | `ImsEvents.RESIZE` | — | Widget resized |

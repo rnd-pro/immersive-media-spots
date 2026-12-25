@@ -30,6 +30,7 @@ With hotspots:
 | `url-template` | ES module URL pattern. Placeholders: `{{version}}`, `{{imsType}}` |
 | `version` | Override version for CDN URL (default: from source data or `latest`) |
 | `hotspots` | URL to hotspot config JSON (see [hotspots.md](./hotspots.md)) |
+| `dispatch-events` | Report loading errors of the viewer itself as `ims-error` (see [events.md](./events.md)) |
 | `cast-next` | Marker — all attributes after this are forwarded to child widget |
 
 ## Default URL Template
@@ -99,4 +100,4 @@ Back button uses `--ims-hotspot-bg` and `--ims-hotspot-bg-hover` tokens.
 
 ## Events
 
-Hotspot navigation fires `ims-hotspot-click` (see [hotspots.md](./hotspots.md)). Standard lifecycle events are emitted by the child widget (see [events.md](./events.md)).
+Hotspot navigation fires `ims-hotspot-click` (see [hotspots.md](./hotspots.md)). Standard lifecycle events are emitted by the child widget when its config enables them (see [events.md](./events.md)).

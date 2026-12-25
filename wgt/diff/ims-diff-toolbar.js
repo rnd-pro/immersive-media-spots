@@ -8,6 +8,7 @@ export class ImsDiffToolbar extends Symbiote {
     modeIcon: 'layers',
     orientIcon: 'diff_horizontal',
     animIcon: 'play',
+    filterIcon: 'blur_off',
   };
 
   initCallback() {
@@ -16,6 +17,9 @@ export class ImsDiffToolbar extends Symbiote {
     });
     this.sub('^animating', (val) => {
       this.$.animIcon = val ? 'pause' : 'play';
+    });
+    this.sub('^filtersOn', (val) => {
+      this.$.filterIcon = val ? 'blur_off' : 'blur';
     });
   }
 }
@@ -58,6 +62,7 @@ ImsDiffToolbar.template = html`
 <ims-button ${{onclick: '^toggleMode', '@icon': 'modeIcon'}}></ims-button>
 <ims-button ${{onclick: '^toggleOrientation', '@icon': 'orientIcon', '@is-vertical': '^isVertical'}}></ims-button>
 <ims-button ${{onclick: '^toggleAnimate', '@icon': 'animIcon'}}></ims-button>
+<ims-button ${{onclick: '^toggleFilters', '@icon': 'filterIcon', '@hidden': '!^hasFilters'}}></ims-button>
 <span pair-nav ${{'@hidden': '!^hasPairs'}}>
   <ims-button icon="left" ${{onclick: '^prevPair'}}></ims-button>
   <ims-button icon="right" ${{onclick: '^nextPair'}}></ims-button>

@@ -9,6 +9,11 @@ import '../hotspots/index.js';
 
 export class ImsViewer extends ImsBaseClass {
 
+  /** The only option of the viewer itself, the rest belongs to the loaded widget */
+  dataClass = class {
+    dispatchEvents = false;
+  };
+
   init$ = {
     urlTpl: 'https://cdn.jsdelivr.net/npm/immersive-media-spots@{{version}}/{{imsType}}/+esm',
     hasHistory: false,
@@ -38,6 +43,7 @@ export class ImsViewer extends ImsBaseClass {
 
   initCallback() {
     // Skip super.initCallback() — viewer has its own loading flow
+    this.overrideDataAttrs();
     ResizeController.add(this, () => this.onResize());
     this.sub('srcData', async (srcDataUrl) => {
       if (!srcDataUrl) return;
@@ -63,6 +69,9 @@ export class ImsViewer extends ImsBaseClass {
 
     try {
       let srcData = await loadSourceData(srcDataUrl);
+      this.srcData = {
+        dispatchEvents: srcData.dispatchEvents,
+      };
       let overrideVersion = this.getAttribute('version');
       let urlStr = this.$.urlTpl
         .replaceAll('{{version}}', overrideVersion || srcData.version || 'latest')

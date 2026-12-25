@@ -3,6 +3,7 @@ import { ImageReader } from '../../lib/ImageReader.js';
 import { template } from './template.js';
 import { shadowCss } from './styles.js';
 import { ImsSpinnerData } from './ImsSpinnerData.js';
+import { FrameTrail } from './FrameTrail.js';
 
 const CURRENT_PLAY_EVENT_NAME = 'ims-current-play';
 const DEFAULT_SPEED = new ImsSpinnerData().speed;
@@ -45,6 +46,7 @@ class ImsSpinner extends ImsBaseClass {
   /** @type {HTMLImageElement[]} */
   #imgArray = [];
   #imageReader = new ImageReader();
+  #trail = new FrameTrail();
 
   /** @type {CanvasRenderingContext2D} */
   #ctx2d;
@@ -96,6 +98,7 @@ class ImsSpinner extends ImsBaseClass {
 
   #loadFrames() {
     this.preview = false;
+    this.#trail.clear();
     this.fillSrcVariantList();
     this.#imageReader.read(this.#imgArray, this.srcData.srcList, (progress, idx) => {
       this.$.progress = progress;
@@ -123,7 +126,11 @@ class ImsSpinner extends ImsBaseClass {
     this.clear();
     this.canvas.height = img.height;
     this.canvas.width = img.width;
-    this.#ctx2d.drawImage(img, 0, 0, img.width, img.height);
+    if (this.#trail.isEmpty) {
+      this.#ctx2d.drawImage(img, 0, 0, img.width, img.height);
+    } else {
+      this.#trail.draw(this.#ctx2d, img);
+    }
     this.onRender();
   }
 
@@ -134,6 +141,9 @@ class ImsSpinner extends ImsBaseClass {
       return;
     }
 
+    if (this.srcData.motionBlur && this._lastLoadedFrame) {
+      this.#trail.push(this._lastLoadedFrame, this.#speed * 2, () => this.#showCurrentFrame());
+    }
     /** @type {Number} */
     this.#currentFrame = num;
     this.#showCurrentFrame();
@@ -208,6 +218,15 @@ class ImsSpinner extends ImsBaseClass {
   /** @type {Number} */
   #playInterval;
 
+  /** The playback has reached the last frame in its direction */
+  get #isTurnOver() {
+    return this._directionStep < 0 ? this.currentFrame <= 0 : this.currentFrame >= this.#imgArray.length - 1;
+  }
+
+  #rewind() {
+    this.currentFrame = this._directionStep < 0 ? this.#imgArray.length - 1 : 0;
+  }
+
   #play() {
     ImsSpinner.#keyTarget = this;
     this.#playStatusFlag = true;
@@ -218,14 +237,18 @@ class ImsSpinner extends ImsBaseClass {
     if (this.#playInterval) {
       window.clearInterval(this.#playInterval);
     }
+    if (!this.srcData.isCycled && this.#imgArray.length && this.#isTurnOver) {
+      this.#rewind();
+    }
     this.#playInterval = window.setInterval(() => {
       if (!this.#imgArray.length) return;
-      if (this.currentFrame < this.#imgArray.length - 1 && this.currentFrame > 0) {
-        this.currentFrame = this.currentFrame + this._directionStep;
-      } else if (this.currentFrame === 0) {
-        this.currentFrame = this._directionStep < 0 ? this.#imgArray.length - 1 : this.currentFrame + 1;
-      } else if (this.currentFrame === this.#imgArray.length - 1) {
-        this.currentFrame = this._directionStep < 0 ? this.currentFrame - 1 : 0;
+      if (!this.#isTurnOver) {
+        this.currentFrame += this._directionStep;
+      } else if (this.srcData.isCycled) {
+        this.#rewind();
+      } else {
+        // Unlike the public pause(), it leaves the dragging on
+        this.#pause();
       }
     }, this.#speed);
   }
@@ -344,6 +367,9 @@ class ImsSpinner extends ImsBaseClass {
       let movementProportion = this._collectedMovement / sizeFactor;
       let frameShift = Math.round((this.#imgArray.length - 1) * movementProportion);
       let frame = this._directionStep > 0 ? this.currentFrame + frameShift : this.currentFrame - frameShift;
+      if (!this.srcData.isCycled) {
+        frame = Math.max(0, Math.min(frame, this.#imgArray.length - 1));
+      }
       if (frame > this.#imgArray.length - 1) {
         frame = Math.abs(frame - (this.#imgArray.length - 1));
       } if (frame < 0) {
@@ -436,6 +462,7 @@ class ImsSpinner extends ImsBaseClass {
 
   kill() {
     this.#imageReader.clear();
+    this.#trail.clear();
     this._lastLoadedFrame = null;
     clearInterval(this.#playInterval);
     clearInterval(this._moveInterval);

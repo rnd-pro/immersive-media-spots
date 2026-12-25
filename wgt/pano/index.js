@@ -125,6 +125,8 @@ export class ImsPano extends ImsBaseClass {
     });
     this.#pano = new THREE.Mesh(geometry, material);
     this.#scene.add(this.#pano);
+    // The position is a percentage of the image width, and the image center is at 0 degrees
+    this.lookAt((this.srcData.startPosition - 50) * 3.6, 0);
     this.#renderer.setPixelRatio(window.devicePixelRatio);
     this.#renderer.setSize(this.rect.width, this.rect.height);
     if (this.srcData.autoplay) {

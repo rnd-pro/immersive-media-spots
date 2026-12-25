@@ -24,6 +24,7 @@
   "autoplay": false,
   "fov": 45,
   "bgColor": "",
+  "envMapUrl": "./surroundings.jpg",
   "envMapIntensity": 1,
   "srcList": ["./model.glb"]
 }
@@ -38,7 +39,8 @@
 | `autoplay` | `boolean` | `true` | Auto-rotate on load |
 | `fov` | `number` | `45` | Camera field of view |
 | `bgColor` | `string` | — | Background color (CSS color string) |
-| `envMapIntensity` | `number` | — | Environment map intensity |
+| `envMapUrl` | `string` | — | 360° panorama image (JPG, PNG or WebP) that the model reflects. HDR files are not supported |
+| `envMapIntensity` | `number` | `1` | Strength of the light and reflections from `envMapUrl` |
 | `hideUi` | `boolean` | `false` | Hide toolbar |
 | `urlTemplate` | `string` | — | URL template with placeholders |
 | `variants` | `string[]` | — | Available size variants |

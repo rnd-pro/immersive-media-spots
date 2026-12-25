@@ -12,7 +12,7 @@ export class ImsVideoData {
   sources = [];
   tracks = [];
   coverUrl = '';
-  showCover = false;
+  showCover = true;
   dispatchEvents = false;
   /**
    * 

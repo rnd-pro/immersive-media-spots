@@ -16,6 +16,11 @@ class ImsDiff extends ImsBaseClass {
     hasPairs: false,
     animating: false,
     isVertical: false,
+    hasFilters: false,
+    filtersOn: false,
+    toggleFilters: () => {
+      this.toggleFilters();
+    },
     toggleMode: () => {
       this.toggleMode();
     },
@@ -70,12 +75,19 @@ class ImsDiff extends ImsBaseClass {
     this.$.isVertical = this.srcData.orientation === 'vertical';
     this.#share = (this.srcData.startPosition ?? 50) / 100;
     this.$.hasPairs = this.srcData.srcList.length > 2;
+    this.$.hasFilters = !!this.srcData.filters?.some(Boolean);
+    this.$.filtersOn = this.$.hasFilters;
     this.toggleAttribute('vertical', this.$.isVertical);
     this.#loadImages();
   }
 
   #redraw() {
-    if (this.$.mode === 'onion') {
+    this.#layers.forEach((layer) => {
+      layer.hidden = !this.$.filtersOn;
+    });
+    if (this.$.filtersOn) {
+      this.#drawFiltered(this.#currentIdx, this.#share);
+    } else if (this.$.mode === 'onion') {
       this.#drawOnion(this.#currentIdx, this.#share);
     } else {
       this.#drawSlider(this.#currentIdx, this.#share);
@@ -162,16 +174,33 @@ class ImsDiff extends ImsBaseClass {
 
     let splitX = this.$.isVertical ? 0 : Math.round(w * k);
     let splitY = this.$.isVertical ? Math.round(h * k) : 0;
-    let scale = Math.min(w / img2.width, h / img2.height);
-    let w2 = img2.width * scale;
-    let h2 = img2.height * scale;
     ctx.save();
     ctx.beginPath();
     ctx.rect(splitX, splitY, w - splitX, h - splitY);
     ctx.clip();
     ctx.clearRect(0, 0, w, h);
-    ctx.drawImage(img2, (w - w2) / 2, (h - h2) / 2, w2, h2);
+    ctx.drawImage(img2, ...this.#fitRect(img2, w, h));
     ctx.restore();
+  }
+
+  /**
+   * Keeps the image proportions inside the canvas
+   *
+   * @param {HTMLImageElement} img
+   * @param {number} w
+   * @param {number} h
+   * @returns {[number, number, number, number]}
+   */
+  #fitRect(img, w, h) {
+    let scale = Math.min(w / img.width, h / img.height);
+    let width = img.width * scale;
+    let height = img.height * scale;
+    return [
+      (w - width) / 2,
+      (h - height) / 2,
+      width,
+      height,
+    ];
   }
 
   /**
@@ -193,6 +222,65 @@ class ImsDiff extends ImsBaseClass {
     this.ctx2d.globalAlpha = opacity;
     this.ctx2d.drawImage(img2, 0, 0, w, h);
     this.ctx2d.globalAlpha = 1;
+  }
+
+  /** @type {HTMLCanvasElement[]} */
+  #layers = [];
+
+  #createLayers() {
+    this.#layers = [
+      document.createElement('canvas'),
+      document.createElement('canvas'),
+    ];
+    this.#layers.forEach((layer) => {
+      layer.setAttribute('layer', '');
+    });
+    this.shadowRoot.prepend(...this.#layers);
+  }
+
+  /**
+   * Safari has no filters inside a canvas, so each image gets its own element with a CSS filter.
+   * The main canvas stays above them for the pointer events and the plugins.
+   *
+   * @param {number} idx
+   * @param {number} k - share coefficient 0..1
+   */
+  #drawFiltered(idx, k) {
+    let images = this.#images.slice(idx, idx + 2);
+    if (images.length < 2) return;
+    if (!this.#layers.length) {
+      this.#createLayers();
+    }
+
+    let { width, height } = images[0];
+    this.canvas.width = width;
+    this.canvas.height = height;
+    this.#layers.forEach((layer, layerIdx) => {
+      let img = images[layerIdx];
+      let rect = this.#fitRect(img, width, height);
+      if (this.$.mode === 'onion') {
+        rect = [0, 0, width, height];
+      }
+      layer.width = width;
+      layer.height = height;
+      layer.getContext('2d').drawImage(img, ...rect);
+      layer.style.filter = this.srcData.filters[idx + layerIdx] || '';
+    });
+
+    let [first, second] = this.#layers;
+    let split = `${k * 100}%`;
+    let rest = `${100 - k * 100}%`;
+    if (this.$.mode === 'onion') {
+      first.style.clipPath = 'inset(0)';
+      second.style.clipPath = 'inset(0)';
+    } else if (this.$.isVertical) {
+      first.style.clipPath = `inset(0 0 ${rest} 0)`;
+      second.style.clipPath = `inset(${split} 0 0 0)`;
+    } else {
+      first.style.clipPath = `inset(0 ${rest} 0 0)`;
+      second.style.clipPath = `inset(0 0 0 ${split})`;
+    }
+    second.style.opacity = this.$.mode === 'onion' ? `${k}` : '';
   }
 
   // --- Animation ---
@@ -278,6 +366,12 @@ class ImsDiff extends ImsBaseClass {
   toggleOrientation() {
     this.$.isVertical = !this.$.isVertical;
     this.toggleAttribute('vertical', this.$.isVertical);
+    this.#redraw();
+  }
+
+  /** Toggle between the filtered and the original images */
+  toggleFilters() {
+    this.$.filtersOn = this.$.hasFilters && !this.$.filtersOn;
     this.#redraw();
   }
 

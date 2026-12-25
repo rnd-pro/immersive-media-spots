@@ -143,7 +143,7 @@ export class ImsVideo extends ImsBaseClass {
     this.#hls?.destroy();
     this.#hls = null;
     this.#video.removeAttribute('src');
-    this.#video.poster = this.srcData.coverUrl || '';
+    this.#video.poster = this.srcData.showCover ? this.srcData.coverUrl : '';
     this.#video.autoplay = !!this.srcData.autoplay;
     if (this.srcData.hlsSrc) {
       if (Hls.isSupported()) {

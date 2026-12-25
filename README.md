@@ -106,7 +106,7 @@ All widgets share a base architecture that provides:
 - **Mobile-ready** — touch gestures, responsive sizing, pointer event support
 - **CSS theming** — design tokens for toolbar, colors, spacing, and transitions
 - **Plugin system** — extend lifecycle hooks with custom plugins ([→ plugins docs](./docs/plugins.md))
-- **Events** — standard lifecycle events: `ims-load`, `ims-ready`, `ims-error` ([→ events docs](./docs/events.md))
+- **Events** — standard lifecycle events, such as `ims-ready` and `ims-error`, enabled with the `dispatchEvents` option ([→ events docs](./docs/events.md))
 - **Attribute overrides** — override any JSON config property via HTML attributes; options you leave out use their documented defaults
 
 ## Documentation

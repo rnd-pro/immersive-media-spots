@@ -38,7 +38,7 @@
 | `srcList` | `string[]` | — | Panorama image URL(s) |
 | `autoplay` | `boolean` | `false` | Auto-rotate on load |
 | `fov` | `number` | `80` | Field of view in degrees |
-| `startPosition` | `number` | — | Initial view angle |
+| `startPosition` | `number` | `50` | Initial view direction, as a percentage of the image width |
 | `hideUi` | `boolean` | `false` | Hide toolbar |
 | `urlTemplate` | `string` | — | URL template with placeholders |
 | `variants` | `string[]` | — | Available size variants |

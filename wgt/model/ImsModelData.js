@@ -16,6 +16,7 @@ export class ImsModelData {
   dispatchEvents = false;
   fov = 45;
   bgColor = '';
+  envMapUrl = '';
   envMapIntensity = 1;
 
   /**

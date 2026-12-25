@@ -115,4 +115,4 @@ Thanks to [Volodymyr Agafonkin](https://github.com/mourner) and the [Leaflet](ht
 
 ## Events
 
-Standard lifecycle events are emitted (see [events.md](./events.md)).
+See [events.md](./events.md) for standard IMS lifecycle events.

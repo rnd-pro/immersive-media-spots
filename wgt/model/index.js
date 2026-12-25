@@ -111,6 +111,36 @@ export class ImsModel extends ImsBaseClass {
     });
   }
 
+  /**
+   * The model reflects this image. A failed load leaves the model as it is without the image.
+   *
+   * @param {any} scene
+   */
+  async #loadEnvironment(scene) {
+    let { envMapUrl, envMapIntensity } = this.srcData;
+    if (!envMapUrl) {
+      return;
+    }
+    try {
+      let texture = await new THREE.TextureLoader().loadAsync(envMapUrl);
+      if (scene !== this.#scene) {
+        texture.dispose();
+        return;
+      }
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      scene.environment = texture;
+      scene.environmentIntensity = envMapIntensity;
+    } catch {
+      if (scene !== this.#scene) {
+        return;
+      }
+      let error = new Error(`Environment image failed to load: ${envMapUrl}`);
+      this.onError(error);
+      this.emit(ImsEvents.ERROR, { error });
+    }
+  }
+
   async init() {
     this.#dispose();
     this.#renderer = new THREE.WebGLRenderer({
@@ -149,6 +179,10 @@ export class ImsModel extends ImsBaseClass {
     backLight.position.set(-5, -3, -5);
     this.#scene.add(backLight);
 
+    // The scene is replaced when the widget gets new data, and cleared when it is removed
+    let scene = this.#scene;
+    this.#loadEnvironment(scene);
+
     // Load model
     let modelUrl = this.srcData.srcList?.[0];
     if (modelUrl) {
@@ -158,10 +192,17 @@ export class ImsModel extends ImsBaseClass {
           throw new Error(`Model request failed with status ${resp.status}: ${modelUrl}`);
         }
         let buffer = await resp.arrayBuffer();
-        this.#model = await this.#loadGLTF(this.#scene, buffer);
+        let model = await this.#loadGLTF(scene, buffer);
+        if (scene !== this.#scene) {
+          return;
+        }
+        this.#model = model;
         this.#autoRotate = this.srcData.autoplay !== false;
         this.ref.toolbar.$.playStateIcon = this.#autoRotate ? 'pause' : 'play';
       } catch (err) {
+        if (scene !== this.#scene) {
+          return;
+        }
         this.onError(err);
         this.emit(ImsEvents.ERROR, { error: err });
       }
@@ -226,6 +267,8 @@ export class ImsModel extends ImsBaseClass {
       }
     });
     this.#model = null;
+    /** @type {any} */ (this.#scene)?.environment?.dispose();
+    this.#scene = null;
     this.#renderer?.dispose();
   }
 

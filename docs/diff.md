@@ -44,7 +44,7 @@ Before/after image comparison with multiple modes.
 | `orientation` | `string` | `'horizontal'` | Split orientation: `'horizontal'` or `'vertical'` |
 | `startPosition` | `number` | `50` | Initial slider position (0–100) |
 | `animateSpeed` | `number` | `2000` | Animated sweep duration (ms per full sweep) |
-| `filters` | `string[]` | — | CSS filter strings per image |
+| `filters` | `string[]` | — | CSS filters for the images, in the order of `srcList`, e.g. `["", "grayscale(100%)"]` |
 | `hideUi` | `boolean` | `false` | Hide toolbar |
 | `urlTemplate` | `string` | — | URL template with placeholders |
 | `variants` | `string[]` | — | Available size variants |
@@ -69,6 +69,7 @@ Overlays the second image on top of the first. Drag controls the opacity (0–1)
 | `startAnimate()` | Start animated sweep |
 | `stopAnimate()` | Stop animated sweep |
 | `toggleAnimate()` | Toggle animated sweep |
+| `toggleFilters()` | Toggle between filtered and original images |
 
 ## Toolbar
 
@@ -77,6 +78,7 @@ Overlays the second image on top of the first. Drag controls the opacity (0–1)
 | Mode | Toggle slider ↔ onion |
 | Orientation | Toggle horizontal ↔ vertical |
 | Play/Pause | Toggle animated sweep |
+| Filters | Toggle filtered and original images (visible when `filters` are set) |
 | ◀ / ▶ | Previous/next pair (visible when `srcList > 2`) |
 | Fullscreen | Toggle fullscreen |
 

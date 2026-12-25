@@ -23,6 +23,16 @@ export const DIFF_STYLES = css`
       &:active {
         cursor: grabbing;
       }
+
+      &[layer] {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+
+        ~ canvas:not([layer]) {
+          position: relative;
+        }
+      }
     }
 
     div[slider] {

@@ -46,6 +46,8 @@
 | `autoplay` | `boolean` | `false` | Start playing on load |
 | `startFrame` | `number` | `1` | Initial frame number, counted from 1 |
 | `invertDirection` | `boolean` | `false` | Reverse drag direction |
+| `isCycled` | `boolean` | `true` | Continue from the other end when the first or last frame is reached. When `false`, playback and dragging stop there |
+| `motionBlur` | `boolean` | `false` | Leave a soft trail behind moving frames |
 | `showCover` | `boolean` | `false` | Show cover image before interaction |
 | `coverUrl` | `string` | — | Custom cover image URL |
 | `speed` | `number` | `50` | Playback interval (ms) |
