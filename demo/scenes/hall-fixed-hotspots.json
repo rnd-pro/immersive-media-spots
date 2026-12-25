@@ -4,8 +4,8 @@
     {
       "id": "listen-to-p-102",
       "label": "Listen to P-102",
-      "targetSrcData": "./scenes/sound-fixed.json",
-      "targetHotspotsData": "./scenes/sound-fixed-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/sound-fixed.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/sound-fixed-hotspots.json",
       "anchor": {
         "yaw": 155.669,
         "pitch": 1.089
@@ -14,8 +14,8 @@
     {
       "id": "cracked-bearing",
       "label": "Cracked bearing",
-      "targetSrcData": "./scenes/bearing.json",
-      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing-hotspots.json",
       "anchor": {
         "yaw": -126.576,
         "pitch": -1.89
@@ -24,8 +24,8 @@
     {
       "id": "repair-video",
       "label": "Repair video",
-      "targetSrcData": "./scenes/repair.json",
-      "targetHotspotsData": "./scenes/repair-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/repair.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/repair-hotspots.json",
       "anchor": {
         "yaw": -121.167,
         "pitch": 9.307
@@ -42,7 +42,7 @@
     {
       "id": "go-outside",
       "label": "Go outside",
-      "targetSrcData": "./scenes/map-fixed.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/map-fixed.json",
       "anchor": {
         "yaw": 93.117,
         "pitch": -0.85

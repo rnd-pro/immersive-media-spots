@@ -4,8 +4,8 @@
     {
       "id": "crack-in-the-outer-ring",
       "label": "Crack in the outer ring",
-      "targetSrcData": "./scenes/repair.json",
-      "targetHotspotsData": "./scenes/repair-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/repair.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/repair-hotspots.json",
       "anchor": {
         "point": [
           -0.137,
@@ -39,8 +39,8 @@
     {
       "id": "no-grease",
       "label": "No grease",
-      "targetSrcData": "./scenes/journal.json",
-      "targetHotspotsData": "./scenes/journal-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/journal.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/journal-hotspots.json",
       "anchor": {
         "point": [
           0.141,
@@ -57,8 +57,8 @@
     {
       "id": "no-grease-2",
       "label": "No grease",
-      "targetSrcData": "./scenes/journal.json",
-      "targetHotspotsData": "./scenes/journal-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/journal.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/journal-hotspots.json",
       "anchor": {
         "point": [
           -0.141,

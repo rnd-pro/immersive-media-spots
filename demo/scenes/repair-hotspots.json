@@ -17,8 +17,8 @@
     {
       "id": "cracked-bearing",
       "label": "Cracked bearing",
-      "targetSrcData": "./scenes/bearing.json",
-      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing-hotspots.json",
       "x": 0.509,
       "y": 0.345,
       "stateKey": "time",
@@ -106,8 +106,8 @@
     {
       "id": "new-bearing",
       "label": "New bearing",
-      "targetSrcData": "./scenes/bearing-new.json",
-      "targetHotspotsData": "./scenes/bearing-new-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing-new.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing-new-hotspots.json",
       "x": 0.624,
       "y": 0.189,
       "stateKey": "time",
@@ -179,8 +179,8 @@
     {
       "id": "p-102-runs-again",
       "label": "P-102 runs again",
-      "targetSrcData": "./scenes/hall-fixed.json",
-      "targetHotspotsData": "./scenes/hall-fixed-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-fixed.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-fixed-hotspots.json",
       "x": 0.421,
       "y": 0.399,
       "stateKey": "time",

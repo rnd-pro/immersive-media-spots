@@ -3,6 +3,7 @@
  */
 import * as THREE from 'three';
 import { getPanorama, getPictureList, getPictureUrl } from './cdn.js';
+import { getMediaUrl, getSceneLinks } from './links.js';
 import { HALL_ON_SITE, SITE_SIZE } from './site.js';
 import * as views from './views.js';
 
@@ -32,10 +33,7 @@ function createMarker(label, [x, z], scene) {
     lat,
     lng,
     label,
-    ...(scene && {
-      targetSrcData: `./scenes/${scene}.json`,
-      targetHotspotsData: `./scenes/${scene}-hotspots.json`,
-    }),
+    ...(scene && getSceneLinks(scene)),
   };
 }
 
@@ -47,7 +45,7 @@ function createMap(markers) {
     zoom: MAP_ZOOM,
     minZoom: MAP_ZOOM - 1,
     maxZoom: MAP_ZOOM,
-    tileUrl: './media/map/{z}/{x}/{y}.webp',
+    tileUrl: getMediaUrl('map/{z}/{x}/{y}.webp'),
     markers,
   };
 }
@@ -71,7 +69,7 @@ function createModel(file) {
     bgColor: '#1a1b1b',
     envMapUrl: getPictureUrl('hall-reflection'),
     envMapIntensity: 1.5,
-    srcList: [`./media/${file}.glb`],
+    srcList: [getMediaUrl(`${file}.glb`)],
   };
 }
 
@@ -83,7 +81,7 @@ function createAudio(file, picture) {
   return {
     imsType: 'audio',
     coverUrl: getPictureUrl(picture),
-    srcList: [`./media/${file}.m4a`],
+    srcList: [getMediaUrl(`${file}.m4a`)],
   };
 }
 
@@ -139,14 +137,14 @@ export const scenes = {
     coverUrl: getPictureUrl('repair'),
     sources: [
       {
-        src: './media/repair.mp4',
+        src: getMediaUrl('repair.mp4'),
         type: 'video/mp4',
       },
     ],
     tracks: [
       {
         kind: 'subtitles',
-        src: './media/repair.vtt',
+        src: getMediaUrl('repair.vtt'),
         srclang: 'en',
         label: 'English',
         default: true,

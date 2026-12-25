@@ -17,7 +17,7 @@
     {
       "id": "p-102-runs-quietly",
       "label": "P-102 runs quietly",
-      "targetSrcData": "./scenes/map-fixed.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/map-fixed.json",
       "x": 0.46,
       "y": 0.225,
       "visible": {

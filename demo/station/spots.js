@@ -8,6 +8,7 @@ import { inHall, inVideo, onBearing, onPicture, onPump } from './follow.js';
 import { CABINET_SCREEN, LOGBOOK, NEW_BEARING, WALL_SCREEN } from './furniture.js';
 import { PUMP_STEP } from './hall.js';
 import { createTag } from './journal.js';
+import { getSceneLinks } from './links.js';
 import { AXIS, createPump } from './pump.js';
 import { COVER_TIME, DURATION, NORMAL, PEAK, createRepair } from './repair.js';
 import { group } from './shapes.js';
@@ -68,9 +69,7 @@ function createSpots(label, places, { scene, action } = {}) {
       id: i ? `${id}-${i + 1}` : id,
       label,
       action,
-      targetSrcData: scene && `./scenes/${scene}.json`,
-      // The map has its own markers
-      targetHotspotsData: scene && !scene.startsWith('map') ? `./scenes/${scene}-hotspots.json` : undefined,
+      ...(scene && getSceneLinks(scene)),
       ...place,
     };
   });

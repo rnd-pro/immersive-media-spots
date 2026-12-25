@@ -6,6 +6,6 @@
   "envMapUrl": "https://rnd-pro.com/idn/393a2c60-052b-4d0b-7eed-5508cad4c800/2048",
   "envMapIntensity": 1.5,
   "srcList": [
-    "./media/bearing.glb"
+    "https://rnd-pro.github.io/immersive-media-spots/demo/media/bearing.glb"
   ]
 }

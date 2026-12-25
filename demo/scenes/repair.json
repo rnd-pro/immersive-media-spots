@@ -3,14 +3,14 @@
   "coverUrl": "https://rnd-pro.com/idn/1e2e1575-6fcd-4548-89ac-8e9f3ca5fd00/2048",
   "sources": [
     {
-      "src": "./media/repair.mp4",
+      "src": "https://rnd-pro.github.io/immersive-media-spots/demo/media/repair.mp4",
       "type": "video/mp4"
     }
   ],
   "tracks": [
     {
       "kind": "subtitles",
-      "src": "./media/repair.vtt",
+      "src": "https://rnd-pro.github.io/immersive-media-spots/demo/media/repair.vtt",
       "srclang": "en",
       "label": "English",
       "default": true

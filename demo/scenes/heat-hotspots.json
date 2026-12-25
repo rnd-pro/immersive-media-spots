@@ -4,8 +4,8 @@
     {
       "id": "bearing-86-c",
       "label": "Bearing, 86 °C",
-      "targetSrcData": "./scenes/bearing.json",
-      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing-hotspots.json",
       "x": 0.435,
       "y": 0.35,
       "visible": {
@@ -18,8 +18,8 @@
     {
       "id": "other-pumps",
       "label": "Other pumps",
-      "targetSrcData": "./scenes/hall-hot.json",
-      "targetHotspotsData": "./scenes/hall-hot-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-hot.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-hot-hotspots.json",
       "x": 0.88,
       "y": 0.27,
       "visible": {
@@ -32,8 +32,8 @@
     {
       "id": "look-around-the-pump",
       "label": "Look around the pump",
-      "targetSrcData": "./scenes/pump.json",
-      "targetHotspotsData": "./scenes/pump-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/pump.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/pump-hotspots.json",
       "x": 0.222,
       "y": 0.455,
       "visible": {

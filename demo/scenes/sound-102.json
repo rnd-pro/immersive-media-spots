@@ -2,6 +2,6 @@
   "imsType": "audio",
   "coverUrl": "https://rnd-pro.com/idn/c7869c3f-6540-49cc-a300-6b091187c000/2048",
   "srcList": [
-    "./media/sound-damaged.m4a"
+    "https://rnd-pro.github.io/immersive-media-spots/demo/media/sound-damaged.m4a"
   ]
 }

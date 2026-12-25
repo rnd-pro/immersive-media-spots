@@ -4,8 +4,8 @@
     {
       "id": "p-102-86-c",
       "label": "P-102, 86 °C",
-      "targetSrcData": "./scenes/heat.json",
-      "targetHotspotsData": "./scenes/heat-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/heat.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/heat-hotspots.json",
       "anchor": {
         "yaw": 160.094,
         "pitch": 1.125
@@ -14,8 +14,8 @@
     {
       "id": "p-101-52-c",
       "label": "P-101, 52 °C",
-      "targetSrcData": "./scenes/sound-101.json",
-      "targetHotspotsData": "./scenes/sound-101-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/sound-101.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/sound-101-hotspots.json",
       "anchor": {
         "yaw": -161.517,
         "pitch": 1.135
@@ -24,8 +24,8 @@
     {
       "id": "normal-view",
       "label": "Normal view",
-      "targetSrcData": "./scenes/hall.json",
-      "targetHotspotsData": "./scenes/hall-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-hotspots.json",
       "anchor": {
         "yaw": -121.167,
         "pitch": 3.258
@@ -34,8 +34,8 @@
     {
       "id": "normal-view-2",
       "label": "Normal view",
-      "targetSrcData": "./scenes/hall.json",
-      "targetHotspotsData": "./scenes/hall-hotspots.json",
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-hotspots.json",
       "anchor": {
         "yaw": 52.023,
         "pitch": 0.146

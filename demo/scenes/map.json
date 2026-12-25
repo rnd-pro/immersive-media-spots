@@ -7,21 +7,21 @@
   "zoom": 3,
   "minZoom": 2,
   "maxZoom": 3,
-  "tileUrl": "./media/map/{z}/{x}/{y}.webp",
+  "tileUrl": "https://rnd-pro.github.io/immersive-media-spots/demo/media/map/{z}/{x}/{y}.webp",
   "markers": [
     {
       "lat": -18.932,
       "lng": -60.75,
       "label": "P-102 vibrates",
-      "targetSrcData": "./scenes/pump.json",
-      "targetHotspotsData": "./scenes/pump-hotspots.json"
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/pump.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/pump-hotspots.json"
     },
     {
       "lat": -34.902,
       "lng": -41.304,
       "label": "Pump hall",
-      "targetSrcData": "./scenes/hall.json",
-      "targetHotspotsData": "./scenes/hall-hotspots.json"
+      "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall.json",
+      "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-hotspots.json"
     }
   ]
 }
