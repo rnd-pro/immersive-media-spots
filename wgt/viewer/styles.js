@@ -26,6 +26,8 @@ export const shadowCss = css`
 }
 
 ::slotted(*) {
+  width: 100%;
+  height: 100%;
   transition: opacity var(--ims-transition, .3s);
 }
 

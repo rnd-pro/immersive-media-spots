@@ -13,6 +13,7 @@ export const styles = css`
   user-select: none;
 }
 canvas {
+  flex: auto;
   width: 100%;
   height: 80px;
   cursor: pointer;
@@ -40,9 +41,5 @@ img {
   max-width: none !important;
   max-height: none !important;
   z-index: 999999;
-
-  canvas {
-    flex: 1;
-  }
 }
 `;

@@ -21,6 +21,7 @@ These changes can affect existing pages:
 - Map popups look like hotspots and use their `--ims-hotspot-*` tokens. The whole popup is clickable and has an `ims-button` instead of the "→" link. The "×" button is gone: a click on the map, another click on the marker or the Esc key closes the popup.
 - `sources` and `tracks` of `ims-video` accept only the attributes listed in the docs.
 - `ims-map` shows the OpenStreetMap credit behind an "i" button, also when `hideUi` is on.
+- `ims-viewer` stretches the loaded widget to its own size. Only `ims-audio` looks different, the other widgets already filled the viewer. The waveform of `ims-audio` without a cover takes the full height of the widget.
 - Hotspots are native buttons. A toolbar button keeps the focus after a click, so the Space key presses it again instead of toggling the spinner.
 - hls.js is loaded only for videos with `hlsSrc`.
 - The npm package contains only the library, types and docs. Tests, test pages and sample data are no longer published.

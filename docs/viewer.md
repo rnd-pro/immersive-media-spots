@@ -80,7 +80,7 @@ All attributes after `cast-next` (`autoplay`, `no-ui`) are set on the child widg
 
 ## Styling
 
-Style the viewer container or the child widget directly:
+The loaded widget fills the viewer, so it is enough to set the size of the viewer. Page styles for the child widget override this default:
 
 ```css
 ims-viewer {
