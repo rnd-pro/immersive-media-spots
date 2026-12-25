@@ -1,0 +1,74 @@
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('./fonts/instrument-sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 var(--text-m) / 1.35 var(--font);
+  font-size-adjust: from-font;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-xl);
+  font-stretch: 88%;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: var(--text-l);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+:focus-visible {
+  outline: var(--line) solid var(--ink);
+  outline-offset: 2px;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-size);
+  padding: 0 18px;
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--shade);
+  }
+
+  &.primary {
+    background: var(--ink);
+    color: var(--surface);
+
+    &:hover {
+      background: #000;
+    }
+  }
+}

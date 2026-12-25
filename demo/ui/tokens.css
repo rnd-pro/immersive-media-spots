@@ -1,0 +1,62 @@
+/*
+ * Design tokens of the demo.
+ * Everything is grey. Heat colors are used only where evidence is found.
+ */
+:root {
+  color-scheme: light;
+
+  /* Greys: the view is darker than the interface on top of it */
+  --view: #cfd0cd;
+  --surface: #e6e6e3;
+  --shade: #c3c4c1;
+  --contour: #8f908d;
+  --ink: #2b2b2b;
+
+  /* Heat, from cold to hot */
+  --heat-1: #380d6b;
+  --heat-2: #9e0f73;
+  --heat-3: #e6381f;
+  --heat-4: #ff9e0d;
+  --heat-5: #fff2ad;
+  --heat-ramp: var(--heat-1), var(--heat-2) 26%, var(--heat-3) 52%, var(--heat-4) 78%, var(--heat-5);
+  --heat-spot: var(--heat-5), var(--heat-4) 30%, var(--heat-3) 58%, transparent;
+
+  /* Type */
+  --font: 'Instrument Sans', system-ui, sans-serif;
+  --text-s: 0.9375rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 2.125rem;
+
+  /* Space */
+  --gap-s: 6px;
+  --gap-m: 14px;
+  --gap-l: 28px;
+
+  /* Sizes */
+  --control-size: 44px;
+  --line: 2px;
+  --panel-size: 400px;
+  --scale-size: 16px;
+  --strip-size: 50px;
+  --strip-size-empty: 10px;
+  --media-ratio: 1.2;
+
+  /* Motion */
+  --motion: 0.4s ease-out;
+}
+
+@media (max-width: 800px) {
+  :root {
+    --text-xl: 1.625rem;
+    --gap-l: 20px;
+    --scale-size: 8px;
+    --strip-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0s;
+  }
+}
