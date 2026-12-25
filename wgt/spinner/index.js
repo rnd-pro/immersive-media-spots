@@ -4,6 +4,7 @@ import { template } from './template.js';
 import { shadowCss } from './styles.js';
 import { ImsSpinnerData } from './ImsSpinnerData.js';
 import { FrameTrail } from './FrameTrail.js';
+import { getPictureRect } from '../../lib/fitPicture.js';
 
 const CURRENT_PLAY_EVENT_NAME = 'ims-current-play';
 const DEFAULT_SPEED = new ImsSpinnerData().speed;
@@ -113,6 +114,9 @@ class ImsSpinner extends ImsBaseClass {
     });
   }
 
+  /** @type {HTMLImageElement | null} */
+  #picture = null;
+
   clear() {
     this.#ctx2d.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
@@ -126,6 +130,7 @@ class ImsSpinner extends ImsBaseClass {
       return;
     }
     this.clear();
+    this.#picture = img;
     this.canvas.height = img.height;
     this.canvas.width = img.width;
     if (this.#trail.isEmpty) {
@@ -171,6 +176,10 @@ class ImsSpinner extends ImsBaseClass {
 
   get hotspotState() {
     return { frame: this.#currentFrame };
+  }
+
+  get pictureRect() {
+    return this.#picture && getPictureRect(this.canvas, this.#picture);
   }
 
   #drawPreviewImage() {

@@ -3,6 +3,7 @@ import { ImsModelData } from './ImsModelData.js';
 import * as THREE from 'three';
 import { template } from './template.js';
 import { styles } from './styles.js';
+import { projectPoint } from '../../lib/projectPoint.js';
 import './ims-model-toolbar.js';
 
 export class ImsModel extends ImsBaseClass {
@@ -220,6 +221,30 @@ export class ImsModel extends ImsBaseClass {
     let nx = ((this.#rotationX % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
     let ny = ((this.#rotationY % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
     return { rotationX: nx, rotationY: ny };
+  }
+
+  get pictureRect() {
+    return this.canvas?.getBoundingClientRect() || null;
+  }
+
+  /**
+   * @param {HotspotModelAnchor} anchor
+   * @returns {{ x: number, y: number } | null}
+   */
+  getAnchorPosition({ point, normal }) {
+    if (!this.#model) {
+      return null;
+    }
+    let place = this.#model.localToWorld(new THREE.Vector3(...point));
+    if (normal) {
+      let direction = new THREE.Vector3(...normal).transformDirection(this.#model.matrixWorld);
+      // @ts-ignore - position exists on Object3D
+      let toCamera = this.#camera.position.clone().sub(place);
+      if (direction.dot(toCamera) <= 0) {
+        return null;
+      }
+    }
+    return projectPoint(this.#camera, place);
   }
 
   /** Reset camera to initial position */

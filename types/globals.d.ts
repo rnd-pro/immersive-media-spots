@@ -47,11 +47,24 @@ interface HotspotKeyframes {
   [key: string]: { x: number; y: number };
 }
 
+/** Direction of an object in the panorama, in degrees */
+interface HotspotPanoAnchor {
+  yaw: number;
+  pitch: number;
+}
+
+/** Point in the coordinates of the model file, and the side of the surface it is on */
+interface HotspotModelAnchor {
+  point: [number, number, number];
+  normal?: [number, number, number];
+}
+
 interface HotspotSpot {
   id: string;
   label: string;
-  x: number;
-  y: number;
+  x?: number;
+  y?: number;
+  anchor?: HotspotPanoAnchor | HotspotModelAnchor;
   color?: string;
   targetSrcData?: string;
   targetHotspotsData?: string;

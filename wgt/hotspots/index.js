@@ -2,6 +2,14 @@ import Symbiote, { html, css } from '@symbiotejs/symbiote';
 import { loadSourceData } from '../../lib/loadSourceData.js';
 import { styles } from './styles.js';
 
+/** The whole overlay */
+const FULL_AREA = {
+  x: 0,
+  y: 0,
+  width: 1,
+  height: 1,
+};
+
 export class ImsHotspots extends Symbiote {
 
   init$ = {
@@ -59,8 +67,6 @@ export class ImsHotspots extends Symbiote {
       el.part = 'spot';
       el.dataset.id = spot.id;
       el.textContent = spot.label || '';
-      el.style.left = `${spot.x * 100}%`;
-      el.style.top = `${spot.y * 100}%`;
       if (spot.color) {
         el.style.setProperty('--spot-accent', spot.color);
       }
@@ -105,6 +111,19 @@ export class ImsHotspots extends Symbiote {
     return this.#hostWidget;
   }
 
+  /** Place of the host picture inside the overlay, in shares of the overlay size */
+  #getPictureArea() {
+    let picture = /** @type {any} */ (this.#getHostWidget())?.pictureRect;
+    let box = this.getBoundingClientRect();
+    if (!picture || !box.width || !box.height) return FULL_AREA;
+    return {
+      x: (picture.x - box.x) / box.width,
+      y: (picture.y - box.y) / box.height,
+      width: picture.width / box.width,
+      height: picture.height / box.height,
+    };
+  }
+
   /** @returns {Record<string, number>} */
   #getHostState() {
     let host = this.#getHostWidget();
@@ -123,28 +142,39 @@ export class ImsHotspots extends Symbiote {
 
   #updateSpots() {
     let state = this.#getHostState();
+    let area = this.#getPictureArea();
+    /** @type {NodeListOf<HTMLElement>} */
     let spotEls = this.shadowRoot.querySelectorAll('.spot');
     spotEls.forEach((el, i) => {
       let def = this.#spotDefs[i];
       if (!def) return;
-
-      // Visibility
-      let visible = this.#checkVisibility(def, state);
-      if (visible) {
-        el.setAttribute('visible', '');
-      } else {
-        el.removeAttribute('visible');
-      }
-
-      // Keyframe position
-      if (def.keyframes) {
-        let stateKey = def.stateKey || Object.keys(state)[0] || 'frame';
-        let stateVal = state[stateKey] ?? 0;
-        let pos = this.#interpolateKeyframes(def.keyframes, stateVal);
-        /** @type {HTMLElement} */ (el).style.left = `${pos.x * 100}%`;
-        /** @type {HTMLElement} */ (el).style.top = `${pos.y * 100}%`;
+      let position = this.#getPosition(def, state);
+      el.toggleAttribute('visible', !!position && this.#checkVisibility(def, state));
+      if (position) {
+        el.style.left = `${(area.x + position.x * area.width) * 100}%`;
+        el.style.top = `${(area.y + position.y * area.height) * 100}%`;
       }
     });
+  }
+
+  /**
+   * @param {HotspotSpot} def
+   * @param {Record<string, number>} state
+   * @returns {{ x: number, y: number } | null} - shares of the picture size, null when there is no place for the spot
+   */
+  #getPosition(def, state) {
+    let host = /** @type {any} */ (this.#getHostWidget());
+    if (def.anchor && host?.getAnchorPosition) {
+      return host.getAnchorPosition(def.anchor);
+    }
+    if (def.keyframes) {
+      let stateKey = def.stateKey || Object.keys(state)[0] || 'frame';
+      return this.#interpolateKeyframes(def.keyframes, state[stateKey] ?? 0);
+    }
+    return def.x === undefined ? null : {
+      x: def.x,
+      y: def.y,
+    };
   }
 
   /**

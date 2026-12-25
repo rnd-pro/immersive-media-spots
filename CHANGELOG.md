@@ -16,6 +16,7 @@ These changes can affect existing pages:
 - Options that are left out of a config use the documented defaults.
 - These options were declared but had no effect, and now they work: `isCycled` and `motionBlur` in `ims-spinner`, `startPosition` in `ims-pano`, `filters` in `ims-diff`, `showCover` in `ims-video`, `envMapIntensity` in `ims-model` (together with the new `envMapUrl`).
 - Default values in the config classes match the docs and the widgets: `showCover` is `false` for the spinner and `true` for the video, `fov` is `80` for the panorama, `hlsSubtitles` is `false` for the video. This matters only for code that creates configs from these classes.
+- Hotspots of the spinner, gallery, comparison and video are placed relative to the picture, as documented, not to the widget. Spots move if the widget has another shape than its picture and their `x` and `y` were chosen to fit that shape.
 - HTML in map marker labels is shown as text.
 - `sources` and `tracks` of `ims-video` accept only the attributes listed in the docs.
 - `ims-map` shows the OpenStreetMap credit behind an "i" button, also when `hideUi` is on.
@@ -27,6 +28,7 @@ These changes can affect existing pages:
 
 ### Added
 - Keyboard access: toolbar buttons, volume sliders and hotspots work with Tab, Enter, Space and arrow keys, with a visible focus outline (`--ims-focus-outline`)
+- `ims-hotspots`: `anchor` option for `ims-pano` and `ims-model`. The spot stays on its object when the view is turned, tilted or zoomed
 - `ims-map`: `attribution` option for the credits of other tile providers
 - `ims-model`: `envMapUrl` option, a panorama image that the model reflects
 - `ims-diff`: toolbar button and `toggleFilters()` method to compare filtered and original images
@@ -35,6 +37,7 @@ These changes can affect existing pages:
 - Bundlers no longer drop the widget registration when they remove unused code
 - Leaving fullscreen with Esc or a system gesture restores the widget, and `ims-video` fills the screen where native fullscreen is not available
 - `autoplay` works with slowly loading spinner frames, with `no-preloader` and from the video config
+- Hotspots stay on their objects in fullscreen and in widgets with another shape than the picture
 - A slow drag turns the spinner, and turning over the first frame does not skip a frame
 - A resize does not resume a paused spinner or stop a playing one, and the gallery loads a larger image when it needs one
 - `src-data` can be changed after the first load, and an outdated response does not replace a newer one

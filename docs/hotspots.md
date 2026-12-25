@@ -56,6 +56,7 @@ Or managed automatically by `ims-viewer`:
 | `label` | `string` | Display text |
 | `x` | `number` | Normalized x position (0…1) |
 | `y` | `number` | Normalized y position (0…1) |
+| `anchor` | `object` | Object in a panorama or on a 3D model that the spot stays on (see below) |
 | `color` | `string` | Override mark dot color (any CSS color value) |
 | `targetSrcData` | `string` | Navigate to another IMS widget (viewer handles this) |
 | `targetHotspotsData` | `string` | Hotspot config for the target widget |
@@ -68,7 +69,7 @@ Or managed automatically by `ims-viewer`:
 
 ## State-Bound Coordinates
 
-Coordinates are normalized (0…1) relative to the widget's visual area.
+Coordinates are normalized (0…1) relative to the picture that the widget shows, not to the widget itself. When the widget has another shape than the picture, for example in fullscreen, spots stay on their objects. `ims-audio` and `ims-map` have no picture, so their spots are placed relative to the widget.
 
 Every widget exposes a `hotspotState` getter returning a keyed state object. The table below shows the state keys for each widget type:
 
@@ -81,6 +82,29 @@ Every widget exposes a `hotspotState` getter returning a keyed state object. The
 | video | `time` | Playback seconds |
 | audio | `time` | Playback seconds |
 | model | `rotationX`, `rotationY` | Model rotation normalized to −π…π radians |
+
+## Anchors
+
+In `ims-pano` and `ims-model` a spot can be attached to an object with `anchor`. The widget calculates the position, so the spot follows its object when the visitor turns, tilts or zooms the view, in any window shape. Anchored spots do not need `x`, `y` and `keyframes`.
+
+**Panorama:** the direction of the object, in degrees.
+
+```json
+"anchor": { "yaw": 40, "pitch": 20 }
+```
+
+The image center is at `yaw` 0 and `pitch` 0. For an object at the point `px`, `py` of an image with the size `width` x `height`:
+
+- `yaw = (px / width - 0.5) * 360`
+- `pitch = (0.5 - py / height) * 180`
+
+**3D model:** a point in the coordinates of the model file. The optional `normal` is the direction that the surface faces, the spot is hidden while this side is turned away.
+
+```json
+"anchor": { "point": [0.5, 0.4, 0.2], "normal": [0, 0, 1] }
+```
+
+An anchored spot is also hidden when its object is outside of the view. Other parts of the model do not hide it, use `normal` or `visible` for that. `visible` rules work together with `anchor`.
 
 ## Visibility Rules
 
@@ -142,6 +166,20 @@ Any custom widget extending `ImsBaseClass` can support hotspots by implementing 
 ```js
 get hotspotState() {
   return { myKey: this.someValue };
+}
+```
+
+Two more members are optional:
+
+```js
+/** Place of the picture on the page, a DOMRect. Without it, spots are placed relative to the widget */
+get pictureRect() {
+  return this.canvas.getBoundingClientRect();
+}
+
+/** Place of an anchored spot in shares of the picture (0…1), or null to hide the spot */
+getAnchorPosition(anchor) {
+  return { x: 0.5, y: 0.5 };
 }
 ```
 

@@ -3,6 +3,7 @@ import { template } from './template.js';
 import { styles } from './styles.js';
 import { ImsVideoData } from './ImsVideoData.js';
 import { formatTime } from '../../lib/formatTime.js';
+import { getPictureRect } from '../../lib/fitPicture.js';
 
 // /** @enum {String} */
 // const ICO_MAP = {
@@ -202,6 +203,14 @@ export class ImsVideo extends ImsBaseClass {
 
   get hotspotState() {
     return { time: this.ref.video?.currentTime ?? 0 };
+  }
+
+  get pictureRect() {
+    let video = this.#video;
+    return video ? getPictureRect(video, {
+      width: video.videoWidth,
+      height: video.videoHeight,
+    }) : null;
   }
 
   /**

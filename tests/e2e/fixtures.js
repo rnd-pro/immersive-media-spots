@@ -97,3 +97,34 @@ export async function openFixture(page, { body, widgets, data = {}, imageDelay }
 export function imageList(count, size = 400) {
   return Array.from({ length: count }, (_, idx) => `${FIXTURE_ORIGIN}/fixture/img/${idx}/${size}`);
 }
+
+/**
+ * A glTF model made of triangles
+ *
+ * @param {number[][]} [points] - three points for each triangle
+ */
+export function createModel(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]]) {
+  let positions = Buffer.from(new Float32Array(points.flat()).buffer);
+  let getLimits = (/** @type {(...values: number[]) => number} */ getLimit) => {
+    return [0, 1, 2].map((axis) => Math.fround(getLimit(...points.map((point) => point[axis]))));
+  };
+  return {
+    asset: { version: '2.0' },
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+    accessors: [{
+      bufferView: 0,
+      componentType: 5126,
+      count: points.length,
+      type: 'VEC3',
+      min: getLimits(Math.min),
+      max: getLimits(Math.max),
+    }],
+    bufferViews: [{ buffer: 0, byteLength: positions.length }],
+    buffers: [{
+      byteLength: positions.length,
+      uri: `data:application/octet-stream;base64,${positions.toString('base64')}`,
+    }],
+  };
+}

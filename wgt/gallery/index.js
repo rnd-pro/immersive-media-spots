@@ -3,6 +3,7 @@ import { template } from './template.js';
 import { styles } from './styles.js';
 import { ImsGalleryData } from './ImsGalleryData.js';
 import { ImageReader } from '../../lib/ImageReader.js';
+import { getPictureRect } from '../../lib/fitPicture.js';
 
 export class ImsGallery extends ImsBaseClass {
 
@@ -209,6 +210,11 @@ export class ImsGallery extends ImsBaseClass {
 
   get hotspotState() {
     return { image: this.$.current };
+  }
+
+  get pictureRect() {
+    let img = this.#images[this.$.current];
+    return img ? getPictureRect(this.canvas, img) : null;
   }
 
   /**

@@ -3,6 +3,7 @@ import { DIFF_STYLES } from './styles.js';
 import { DIFF_TPL } from './template.js';
 import { ImsDiffData } from './ImsDiffData.js';
 import { ImageReader } from '../../lib/ImageReader.js';
+import { fitPicture } from '../../lib/fitPicture.js';
 
 class ImsDiff extends ImsBaseClass {
 
@@ -179,28 +180,8 @@ class ImsDiff extends ImsBaseClass {
     ctx.rect(splitX, splitY, w - splitX, h - splitY);
     ctx.clip();
     ctx.clearRect(0, 0, w, h);
-    ctx.drawImage(img2, ...this.#fitRect(img2, w, h));
+    ctx.drawImage(img2, ...fitPicture(img2, w, h));
     ctx.restore();
-  }
-
-  /**
-   * Keeps the image proportions inside the canvas
-   *
-   * @param {HTMLImageElement} img
-   * @param {number} w
-   * @param {number} h
-   * @returns {[number, number, number, number]}
-   */
-  #fitRect(img, w, h) {
-    let scale = Math.min(w / img.width, h / img.height);
-    let width = img.width * scale;
-    let height = img.height * scale;
-    return [
-      (w - width) / 2,
-      (h - height) / 2,
-      width,
-      height,
-    ];
   }
 
   /**
@@ -257,7 +238,7 @@ class ImsDiff extends ImsBaseClass {
     this.canvas.height = height;
     this.#layers.forEach((layer, layerIdx) => {
       let img = images[layerIdx];
-      let rect = this.#fitRect(img, width, height);
+      let rect = fitPicture(img, width, height);
       if (this.$.mode === 'onion') {
         rect = [0, 0, width, height];
       }
@@ -324,6 +305,11 @@ class ImsDiff extends ImsBaseClass {
 
   get hotspotState() {
     return { share: this.#share * 100 };
+  }
+
+  get pictureRect() {
+    // The canvas gets its size with the first drawn picture
+    return this.canvas?.hasAttribute('width') ? this.canvas.getBoundingClientRect() : null;
   }
 
   /**

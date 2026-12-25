@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { template } from './template.js';
 import { styles } from './styles.js';
 import { imsCtxName } from '../../lib/imsCtxName.js';
+import { projectPoint } from '../../lib/projectPoint.js';
 
 export class ImsPano extends ImsBaseClass {
 
@@ -34,8 +35,22 @@ export class ImsPano extends ImsBaseClass {
   #onPointerDownMouseY = 0;
   #lon = 0;
   #lat = 0;
-  #phi = 0;
-  #theta = 0;
+
+  /**
+   * A point of the sphere around the camera
+   *
+   * @param {number} lon
+   * @param {number} lat
+   */
+  #getPoint(lon, lat) {
+    let phi = THREE.MathUtils.degToRad(90 - lat);
+    let theta = THREE.MathUtils.degToRad(lon);
+    return new THREE.Vector3(
+      500 * Math.sin(phi) * Math.cos(theta),
+      500 * Math.cos(phi),
+      500 * Math.sin(phi) * Math.sin(theta),
+    );
+  }
 
   #animate = () => {
     if (!(this.#userInteracting || this.$.manual)) {
@@ -43,14 +58,7 @@ export class ImsPano extends ImsBaseClass {
     }
 
     this.#lat = Math.max( -85, Math.min(85, this.#lat));
-    this.#phi = THREE.MathUtils.degToRad(90 - this.#lat);
-    this.#theta = THREE.MathUtils.degToRad(this.#lon);
-
-    let x = 500 * Math.sin(this.#phi) * Math.cos(this.#theta);
-    let y = 500 * Math.cos(this.#phi);
-    let z = 500 * Math.sin(this.#phi) * Math.sin(this.#theta);
-
-    this.#camera.lookAt(x, y, z);
+    this.#camera.lookAt(this.#getPoint(this.#lon, this.#lat));
     this.#renderer.render(this.#scene, this.#camera);
   }
 
@@ -144,6 +152,18 @@ export class ImsPano extends ImsBaseClass {
 
   get hotspotState() {
     return { yaw: ((this.#lon % 360) + 360) % 360, pitch: this.#lat };
+  }
+
+  get pictureRect() {
+    return this.canvas?.getBoundingClientRect() || null;
+  }
+
+  /**
+   * @param {HotspotPanoAnchor} anchor
+   * @returns {{ x: number, y: number } | null}
+   */
+  getAnchorPosition({ yaw, pitch }) {
+    return this.#camera ? projectPoint(this.#camera, this.#getPoint(yaw, pitch)) : null;
   }
 
   /**

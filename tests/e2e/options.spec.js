@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { FIXTURE_ORIGIN, imageList, openFixture } from './fixtures.js';
+import { FIXTURE_ORIGIN, createModel, imageList, openFixture } from './fixtures.js';
 
 const RED = '255,0,0,255';
 const GREEN = '0,255,0,255';
@@ -225,23 +225,6 @@ test('ims-diff filters can be switched off, and plugins keep a canvas of their o
     filtered,
   ]);
 });
-
-/** One triangle */
-function createModel() {
-  let positions = Buffer.from(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer);
-  return {
-    asset: { version: '2.0' },
-    scenes: [{ nodes: [0] }],
-    nodes: [{ mesh: 0 }],
-    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
-    accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0, 0, 0], max: [1, 1, 0] }],
-    bufferViews: [{ buffer: 0, byteLength: positions.length }],
-    buffers: [{
-      byteLength: positions.length,
-      uri: `data:application/octet-stream;base64,${positions.toString('base64')}`,
-    }],
-  };
-}
 
 test('ims-model shows the model even if the surroundings image fails', async ({ page }) => {
   /** @type {string[]} */
