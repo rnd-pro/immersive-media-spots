@@ -3,8 +3,6 @@ import { template } from './template.js';
 import { styles } from './styles.js';
 import { ImsVideoData } from './ImsVideoData.js';
 import { formatTime } from '../../lib/formatTime.js';
-// @ts-expect-error
-import { Hls } from 'hls.js/dist/hls.mjs';
 
 // /** @enum {String} */
 // const ICO_MAP = {
@@ -55,6 +53,7 @@ export class ImsVideo extends ImsBaseClass {
   dataClass = ImsVideoData;
 
   #hls = null;
+  #initId = 0;
 
   togglePlay() {
     if (this.#video.paused || this.#video.ended) {
@@ -161,13 +160,20 @@ export class ImsVideo extends ImsBaseClass {
     }
   }
 
-  init() {
+  async init() {
+    let initId = ++this.#initId;
     this.#hls?.destroy();
     this.#hls = null;
     this.#video.removeAttribute('src');
     this.#video.poster = this.srcData.showCover ? this.srcData.coverUrl : '';
     this.#video.autoplay = !!this.srcData.autoplay;
     if (this.srcData.hlsSrc) {
+      // A large library, loaded only for the videos that need it
+      // @ts-expect-error
+      let { Hls } = await import('hls.js/dist/hls.mjs');
+      if (initId !== this.#initId) {
+        return;
+      }
       if (Hls.isSupported()) {
         this.#hls = new Hls();
         this.#hls.loadSource(this.srcData.hlsSrc);
@@ -244,6 +250,7 @@ export class ImsVideo extends ImsBaseClass {
 
   destroyCallback() {
     super.destroyCallback();
+    this.#initId++;
     this.#hls?.destroy();
     this.#hls = null;
   }
