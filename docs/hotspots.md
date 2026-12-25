@@ -154,6 +154,7 @@ get hotspotState() {
 | `--ims-hotspot-color` | `#fff` | Text color |
 | `--ims-hotspot-font-size` | `13px` | Label font size |
 | `--ims-accent` | `#08f` | Indicator dot color (global) |
+| `--ims-focus-outline` | `2px solid currentColor` | Keyboard focus outline of spots, toolbar buttons and volume sliders (global) |
 
 Per-spot `color` property overrides `--ims-accent` for individual spots.
 

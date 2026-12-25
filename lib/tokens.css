@@ -21,6 +21,9 @@
   /* Accent */
   --ims-accent: #4fc3f7;
 
+  /* Keyboard focus */
+  --ims-focus-outline: 2px solid currentColor;
+
   /* Progress bar */
   --ims-progress-bg: rgba(255, 255, 255, 0.2);
   --ims-progress-fill: currentColor;

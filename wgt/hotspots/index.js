@@ -53,7 +53,8 @@ export class ImsHotspots extends Symbiote {
     let container = this.shadowRoot;
     container.querySelectorAll('.spot').forEach((el) => el.remove());
     for (let spot of this.#spotDefs) {
-      let el = document.createElement('div');
+      let el = document.createElement('button');
+      el.type = 'button';
       el.className = 'spot';
       el.part = 'spot';
       el.dataset.id = spot.id;

@@ -26,6 +26,7 @@ ims-viewer-toolbar {
   border-radius: var(--ims-toolbar-radius, 22px);
   &[hidden] {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
 }

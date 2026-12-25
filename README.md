@@ -105,6 +105,7 @@ All widgets share a base architecture that provides:
 - **Fullscreen** — native Fullscreen API with CSS fallback
 - **Mobile-ready** — touch gestures, responsive sizing, pointer event support
 - **CSS theming** — design tokens for toolbar, colors, spacing, and transitions
+- **Keyboard access** — toolbars, volume sliders and hotspots work with Tab, Enter, Space and arrow keys
 - **Plugin system** — extend lifecycle hooks with custom plugins ([→ plugins docs](./docs/plugins.md))
 - **Events** — standard lifecycle events, such as `ims-ready` and `ims-error`, enabled with the `dispatchEvents` option ([→ events docs](./docs/events.md))
 - **Attribute overrides** — override any JSON config property via HTML attributes; options you leave out use their documented defaults

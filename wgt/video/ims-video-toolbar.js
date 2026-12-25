@@ -23,7 +23,8 @@ ims-video-toolbar {
   bottom: var(--ims-toolbar-bottom, 10px);
   border-radius: var(--ims-toolbar-radius, 22px);
 
-  &:hover {
+  &:hover,
+  &:has(:focus-visible) {
     opacity: 1 !important;
     background-color: var(--ims-toolbar-bg-hover, rgba(0, 0, 0, 0.6));
     box-shadow: var(--ims-toolbar-shadow, 0 2px 4px rgba(0, 0, 0, 0.2));
