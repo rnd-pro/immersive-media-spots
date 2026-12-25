@@ -2,6 +2,7 @@ import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
 import { ImsMapData } from './ImsMapData.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
+import { ImsButton } from '../../lib/ims-button.js';
 import { LeafletMap, TileLayer, Marker, DivIcon } from 'leaflet';
 
 // Keep in sync with the exact leaflet version in package.json.
@@ -107,7 +108,10 @@ export class ImsMap extends ImsBaseClass {
         let marker = new Marker([m.lat, m.lng], opts).addTo(this.#map);
         let popup = this.#createPopup(m, () => marker.closePopup());
         if (popup.hasChildNodes()) {
-          marker.bindPopup(popup);
+          marker.bindPopup(popup, {
+            closeButton: false,
+            minWidth: 40,
+          });
         }
       }
     }
@@ -122,23 +126,23 @@ export class ImsMap extends ImsBaseClass {
    */
   #createPopup(m, close) {
     let popup = document.createElement('div');
+    popup.className = 'ims-map-popup';
     if (m.label) {
-      let label = document.createElement('div');
-      label.className = 'ims-map-popup-label';
+      let label = document.createElement('span');
       label.textContent = m.label;
       popup.append(label);
     }
     if (m.url || m.targetSrcData || m.action || m.api) {
-      let action = document.createElement('a');
-      action.className = 'ims-map-popup-action';
-      action.href = '#';
-      action.textContent = '\u2192';
-      action.addEventListener('click', (e) => {
-        e.preventDefault();
+      let button = new ImsButton();
+      button.setAttribute('icon', 'right');
+      if (m.label) {
+        button.setAttribute('aria-label', m.label);
+      }
+      popup.append(button);
+      popup.addEventListener('click', () => {
         this.#onMarkerAction(m);
         close();
       });
-      popup.append(action);
     }
     return popup;
   }

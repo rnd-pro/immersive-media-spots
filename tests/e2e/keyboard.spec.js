@@ -219,3 +219,42 @@ test('the viewer bar is skipped until there is a way back', async ({ page }) => 
   expect(stops).toContain('home');
   expect(stops).toContain('arrow_left');
 });
+
+for (let key of ['Enter', 'Space']) {
+  test(`${key} on a map marker opens the popup, and another ${key} presses its button`, async ({ page }) => {
+    await openFixture(page, {
+      widgets: ['map'],
+      body: '<ims-map src-data="data.json"></ims-map>',
+      data: {
+        'data.json': {
+          imsType: 'map',
+          zoom: 3,
+          tileUrl: '/fixture/img/0/256',
+          markers: [
+            {
+              lat: 0,
+              lng: 0,
+              label: 'Label',
+              api: {
+                setZoom: 5,
+              },
+            },
+          ],
+        },
+      },
+    });
+    await page.waitForSelector('ims-map[active]');
+    await page.evaluate(() => {
+      window['levels'] = [];
+      /** @type {any} */ (document.querySelector('ims-map')).setZoom = (level) => window['levels'].push(level);
+    });
+    let button = page.locator('ims-map .leaflet-popup ims-button');
+    await page.locator('ims-map .leaflet-marker-icon').focus();
+    await page.keyboard.press(key);
+    await expect(button).toBeFocused();
+    expect(await page.evaluate(() => window['levels'])).toEqual([]);
+    await page.keyboard.press(key);
+    await expect(button).toHaveCount(0);
+    expect(await page.evaluate(() => window['levels'])).toEqual([5]);
+  });
+}

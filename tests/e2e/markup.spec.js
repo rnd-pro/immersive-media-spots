@@ -47,7 +47,8 @@ test.describe('ims-map', () => {
     await openPopup(page, 0);
     await expect(popup).toHaveText(INJECTION);
     await openPopup(page, 1);
-    await expect(popup).toHaveText(`${INJECTION}→`);
+    await expect(popup).toHaveText(INJECTION);
+    await expect(popup.locator('ims-button')).toHaveAttribute('aria-label', INJECTION);
     await expect(page.locator('ims-map img[onerror]')).toHaveCount(0);
     expect(await isHacked(page)).toBe(false);
     let pinColor = await page.locator('ims-map .leaflet-marker-icon').nth(1).locator('path').evaluate((path) => getComputedStyle(path).fill);
@@ -67,15 +68,15 @@ test.describe('ims-map', () => {
     await expect(popup).toBeHidden();
     await openPopup(page, 0);
     await expect(popup).toHaveText('Label');
-    await expect(popup.locator('a')).toHaveCount(0);
+    await expect(popup.locator('ims-button')).toHaveCount(0);
     await openPopup(page, 1);
-    await expect(popup).toHaveText('→');
+    await expect(popup).toHaveText('');
     let zoomRequest = page.evaluate(() => {
       return new Promise((resolve) => {
         /** @type {any} */ (document.querySelector('ims-map')).setZoom = resolve;
       });
     });
-    await popup.locator('a').click();
+    await popup.locator('ims-button').click();
     expect(await zoomRequest).toBe(5);
     await expect(popup).toBeHidden();
   });

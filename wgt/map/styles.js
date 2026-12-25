@@ -98,19 +98,56 @@ export const styles = css`
     border: none !important;
   }
 
-  .ims-map-popup-label:not(:last-child) {
-    margin-bottom: 4px;
+  .leaflet-popup {
+    .leaflet-popup-content-wrapper {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .leaflet-popup-content {
+      margin: 0;
+    }
+
+    .leaflet-popup-tip-container {
+      display: none;
+    }
   }
 
-  .ims-map-popup-action {
-    display: inline-block;
-    font-weight: 600;
-    color: var(--color-accent, #0078d4);
-    text-decoration: none;
-    cursor: pointer;
+  .ims-map-popup {
+    --color-fg: var(--ims-hotspot-color, #fff);
+    --ui-bg: color-mix(in srgb, currentColor 15%, transparent);
+    --ui-bg-hover: color-mix(in srgb, currentColor 30%, transparent);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: var(--ims-hotspot-bg, rgba(0, 0, 0, .6));
+    backdrop-filter: blur(4px);
+    color: var(--ims-hotspot-color, #fff);
+    font: var(--ims-hotspot-font-size, 13px)/1.3 var(--ims-font, system-ui, sans-serif);
+    transition: background-color .2s;
 
-    &:hover {
-      text-decoration: underline;
+    &:has(ims-button) {
+      padding: 4px 4px 4px 14px;
+      cursor: pointer;
+
+      &:hover {
+        --ui-bg: var(--ui-bg-hover);
+        background: var(--ims-hotspot-bg-hover, rgba(0, 0, 0, .8));
+      }
+    }
+
+    &:has(ims-button:only-child) {
+      padding: 4px;
+    }
+
+    ims-button {
+      flex-shrink: 0;
+      /* Animated visibility keeps Leaflet from focusing the button when the popup opens */
+      transition-property: background-color, transform;
     }
   }
 `;

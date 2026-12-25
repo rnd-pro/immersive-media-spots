@@ -18,6 +18,7 @@ These changes can affect existing pages:
 - Default values in the config classes match the docs and the widgets: `showCover` is `false` for the spinner and `true` for the video, `fov` is `80` for the panorama, `hlsSubtitles` is `false` for the video. This matters only for code that creates configs from these classes.
 - Hotspots of the spinner, gallery, comparison and video are placed relative to the picture, as documented, not to the widget. Spots move if the widget has another shape than its picture and their `x` and `y` were chosen to fit that shape.
 - HTML in map marker labels is shown as text.
+- Map popups look like hotspots and use their `--ims-hotspot-*` tokens. The whole popup is clickable and has an `ims-button` instead of the "→" link. The "×" button is gone: a click on the map, another click on the marker or the Esc key closes the popup.
 - `sources` and `tracks` of `ims-video` accept only the attributes listed in the docs.
 - `ims-map` shows the OpenStreetMap credit behind an "i" button, also when `hideUi` is on.
 - Hotspots are native buttons. A toolbar button keeps the focus after a click, so the Space key presses it again instead of toggling the spinner.

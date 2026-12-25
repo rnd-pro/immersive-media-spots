@@ -49,7 +49,7 @@ Interactive tile-based map widget powered by [Leaflet.js](https://leafletjs.com/
 | `action` | `string` | Name of a parent component method to call |
 | `api` | `object` | Map of widget method names to arguments (e.g. `{ "panTo": [lat, lng], "setZoom": 16 }`) |
 
-When a marker has any action field (`url`, `targetSrcData`, `action`, `api`), clicking the marker opens a popup containing the label and an action link (→). Clicking the link triggers the configured actions.
+When a marker has any action field (`url`, `targetSrcData`, `action`, `api`), clicking the marker opens a popup with the label and a button. Clicking the popup triggers the configured actions. A click on the map, another click on the marker or the Esc key closes the popup.
 
 ### Marker Actions
 
@@ -60,7 +60,7 @@ When a marker has any action field (`url`, `targetSrcData`, `action`, `api`), cl
 
 **Navigate to another IMS** — switches to a different widget scene (requires `ims-viewer` parent):
 ```json
-{ "lat": 48.86, "lng": 2.34, "label": "Gallery →", "targetSrcData": "../gallery/data.json" }
+{ "lat": 48.86, "lng": 2.34, "label": "Gallery", "targetSrcData": "../gallery/data.json" }
 ```
 
 **Call widget API** — executes map methods like `panTo` and `setZoom`:
@@ -102,6 +102,8 @@ ims-map {
   height: 400px;
 }
 ```
+
+Marker popups look like hotspots and use the same `--ims-hotspot-*` tokens, see [hotspots.md](./hotspots.md#css-custom-properties).
 
 Leaflet's CSS is loaded from CDN and injected into Shadow DOM via `adoptedStyleSheets`.
 

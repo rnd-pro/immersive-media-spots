@@ -7,7 +7,7 @@
     {
       "lat": -34.6037,
       "lng": -58.3816,
-      "label": "Gallery →",
+      "label": "Gallery",
       "color": "#f00",
       "targetSrcData": "../gallery/test-data.json",
       "targetHotspotsData": "../hotspots/test-walkthrough.json"
@@ -15,7 +15,7 @@
     {
       "lat": -34.6083,
       "lng": -58.3712,
-      "label": "Diff →",
+      "label": "Diff",
       "color": "#0f0",
       "targetSrcData": "../diff/test-data.json",
       "targetHotspotsData": "../hotspots/test-walkthrough.json"
@@ -23,14 +23,14 @@
     {
       "lat": -34.6345,
       "lng": -58.4016,
-      "label": "Pano →",
+      "label": "Pano",
       "targetSrcData": "../pano/test-data.json",
       "targetHotspotsData": "../hotspots/test-walkthrough.json"
     },
     {
       "lat": -34.5906,
       "lng": -58.3932,
-      "label": "3D Model →",
+      "label": "3D Model",
       "color": "#ff0",
       "targetSrcData": "../model/test-data.json",
       "targetHotspotsData": "../hotspots/test-walkthrough.json"
@@ -38,14 +38,14 @@
     {
       "lat": -34.6158,
       "lng": -58.4333,
-      "label": "Video →",
+      "label": "Video",
       "targetSrcData": "../video/test-data.json",
       "targetHotspotsData": "../hotspots/test-walkthrough.json"
     },
     {
       "lat": -34.5875,
       "lng": -58.3697,
-      "label": "Audio →",
+      "label": "Audio",
       "targetSrcData": "../audio/test-data-root-path.json",
       "targetHotspotsData": "../hotspots/test-walkthrough.json"
     },
