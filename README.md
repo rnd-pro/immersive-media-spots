@@ -120,6 +120,7 @@ All widgets share a base architecture that provides:
 
 ## Articles & Demos
 
+- [Demo: Find the fault](https://rnd-pro.github.io/immersive-media-spots/demo/) - all widget types linked with hotspots in one `ims-viewer`
 - [Concept details and live demo](https://rnd-pro.com/ims/)
 
 ## Contributing
