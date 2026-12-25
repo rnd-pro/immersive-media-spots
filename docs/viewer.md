@@ -68,8 +68,7 @@ spinner.json ──hotspot──▶ pano.json ──hotspot──▶ gallery.jso
 
 ```html
 <ims-viewer 
-  src-data="../spinner/test-data.json" 
-  url-template="../{{imsType}}/index.js"
+  src-data="./spinner.json"
   cast-next
   autoplay="true"
   no-ui>
