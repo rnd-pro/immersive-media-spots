@@ -23,6 +23,7 @@ These changes can affect existing pages:
 - hls.js is loaded only for videos with `hlsSrc`.
 - The npm package contains only the library, types and docs. Tests, test pages and sample data are no longer published.
 - Dependencies: Symbiote.js 3.13.2, three 0.188, hls.js 1.7.5. If your import map pins older versions, see `docs/dependencies.md`.
+- Metallic parts of 3D models look lighter, because three 0.188 reflects ambient light on them.
 
 ### Added
 - Keyboard access: toolbar buttons, volume sliders and hotspots work with Tab, Enter, Space and arrow keys, with a visible focus outline (`--ims-focus-outline`)

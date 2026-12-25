@@ -113,6 +113,28 @@ test('Space on a focused spinner button toggles the playback once', async ({ pag
   await expect(playing).toHaveCount(0);
 });
 
+test('Space on a focused button does not reach the page-wide handler of older spinners', async ({ page }) => {
+  // A new ims-viewer can load a pinned spinner up to 1.3.13, which has this handler
+  await openFixture(page, {
+    widgets: ['spinner'],
+    body: `<ims-spinner src-data="data.json"></ims-spinner>
+      <script>
+        window.onkeyup = (e) => {
+          if (e.keyCode === 32) {
+            document.querySelector('ims-spinner').togglePlay();
+          }
+        };
+      </script>`,
+    data: {
+      'data.json': { imsType: 'spinner', speed: 50, srcList: imageList(3) },
+    },
+  });
+  await page.waitForSelector('ims-spinner[active]');
+  await page.locator('ims-spinner-toolbar ims-button[icon="play"]').click();
+  await page.keyboard.press('Space');
+  await expect(page.locator('ims-spinner-toolbar ims-button[icon="play"]')).toHaveCount(1);
+});
+
 test('the volume slider is skipped while the video is muted', async ({ page }) => {
   await openFixture(page, {
     widgets: ['video'],
