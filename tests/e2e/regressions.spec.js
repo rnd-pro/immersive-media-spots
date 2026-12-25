@@ -402,6 +402,42 @@ test.describe('ims-spinner', () => {
     expect(await isPlaying()).toBe(1);
   });
 
+  test('a slow drag turns the spinner frame by frame, also over the first frame', async ({ page }) => {
+    await openFixture(page, {
+      widgets: ['spinner'],
+      body: '<ims-spinner src-data="data.json"></ims-spinner>',
+      data: {
+        'data.json': { imsType: 'spinner', srcList: imageList(36) },
+      },
+    });
+    await page.waitForSelector('ims-spinner[active]');
+    await page.evaluate(() => {
+      /** @type {any} */
+      let spinner = document.querySelector('ims-spinner');
+      let frames = window['shownFrames'] = [0];
+      setInterval(() => {
+        if (frames.at(-1) !== spinner.currentFrame) {
+          frames.push(spinner.currentFrame);
+        }
+      }, 5);
+    });
+    let { x, y } = await page.locator('ims-spinner').boundingBox();
+    let drag = async (from, to) => {
+      await page.mouse.move(x + from, y + 50);
+      await page.mouse.down();
+      for (let step = 1; step <= 50; step++) {
+        await page.mouse.move(x + from + (to - from) * step / 50, y + 50);
+        await page.waitForTimeout(16);
+      }
+      await page.waitForTimeout(100);
+      await page.mouse.up();
+      return page.evaluate(() => window['shownFrames'].splice(0, window['shownFrames'].length - 1));
+    };
+    // A full turn takes 500px, so 100px are 7 frames of 36
+    expect([...await drag(100, 200), 7]).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect([...await drag(300, 157), 33]).toEqual([7, 6, 5, 4, 3, 2, 1, 0, 35, 34, 33]);
+  });
+
   test('a resize neither resumes a paused spinner nor stops a playing one', async ({ page }) => {
     let config = {
       imsType: 'spinner',

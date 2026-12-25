@@ -7,6 +7,8 @@ import { FrameTrail } from './FrameTrail.js';
 
 const CURRENT_PLAY_EVENT_NAME = 'ims-current-play';
 const DEFAULT_SPEED = new ImsSpinnerData().speed;
+/** Drag length for the full turn, px */
+const DRAG_LENGTH = 500;
 const KEYBOARD_CONTROLS = 'input, textarea, select, button, a, video, audio, [role="button"]';
 
 class ImsSpinner extends ImsBaseClass {
@@ -362,20 +364,20 @@ class ImsSpinner extends ImsBaseClass {
 
   #intervalInit = () => {
     clearInterval(this._moveInterval);
+    // A slow drag moves less than a frame per tick, the rest goes to the next tick
+    let rest = 0;
     this._moveInterval = setInterval(() => {
-      let sizeFactor = this._componentWidth / (this._componentWidth / 500);
-      let movementProportion = this._collectedMovement / sizeFactor;
-      let frameShift = Math.round((this.#imgArray.length - 1) * movementProportion);
-      let frame = this._directionStep > 0 ? this.currentFrame + frameShift : this.currentFrame - frameShift;
-      if (!this.srcData.isCycled) {
-        frame = Math.max(0, Math.min(frame, this.#imgArray.length - 1));
+      let count = this.#imgArray.length;
+      let shift = (count - 1) * this._collectedMovement / DRAG_LENGTH;
+      if (this._moveInProgress) {
+        shift += rest;
+        rest = shift - Math.round(shift);
       }
-      if (frame > this.#imgArray.length - 1) {
-        frame = Math.abs(frame - (this.#imgArray.length - 1));
-      } if (frame < 0) {
-        frame = this.#imgArray.length - 1 - Math.abs(frame);
+      let frame = this.currentFrame + Math.round(shift) * this._directionStep;
+      if (this.srcData.isCycled) {
+        frame = (frame % count + count) % count || 0;
       }
-      this.currentFrame = frame > -1 && frame < this.#imgArray.length ? frame : 0;
+      this.currentFrame = Math.max(0, Math.min(frame, count - 1));
       if (this._moveInProgress) {
         this._lastCollectedMovement = this._collectedMovement;
         this._collectedMovement = 0;
@@ -399,9 +401,6 @@ class ImsSpinner extends ImsBaseClass {
       this._touchStartX = e.touches[ 0 ].clientX;
       this._touchStartY = e.touches[ 0 ].clientY;
     }
-    this._moveFrame = this.currentFrame;
-    let rect = this.getBoundingClientRect();
-    this._componentWidth = rect.width;
 
     window.addEventListener('mousemove', this.#moveHandler);
     window.addEventListener('mouseup', this.#moveEndHandler);

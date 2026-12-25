@@ -35,6 +35,7 @@ These changes can affect existing pages:
 - Bundlers no longer drop the widget registration when they remove unused code
 - Leaving fullscreen with Esc or a system gesture restores the widget, and `ims-video` fills the screen where native fullscreen is not available
 - `autoplay` works with slowly loading spinner frames, with `no-preloader` and from the video config
+- A slow drag turns the spinner, and turning over the first frame does not skip a frame
 - A resize does not resume a paused spinner or stop a playing one, and the gallery loads a larger image when it needs one
 - `src-data` can be changed after the first load, and an outdated response does not replace a newer one
 - `hideUi` hides the toolbar in all widgets, and an empty boolean attribute turns the option on
