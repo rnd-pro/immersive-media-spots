@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateConfig } from '../lib/validateConfig.js';
+import { ImsModelData } from '../wgt/model/ImsModelData.js';
 
 describe('validateConfig', () => {
 
@@ -54,6 +55,17 @@ describe('validateConfig', () => {
     let warnings = validateConfig(config, dataRef, 'ims-spinner');
     assert.equal(warnings.length, 1);
     assert.ok(warnings[0].includes('cdnIdList'));
+  });
+
+  it('should accept a model loaded by a URL template', () => {
+    let config = {
+      imsType: 'model',
+      urlTemplate: 'https://example.com/{UID}/{VARIANT}',
+      variants: ['max'],
+      cdnIdList: ['model-id'],
+    };
+    let warnings = validateConfig(config, new ImsModelData(), 'ims-model');
+    assert.deepEqual(warnings, []);
   });
 
   it('should skip srcList from validation', () => {

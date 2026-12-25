@@ -11,7 +11,7 @@ export class ImsPanoData {
   autoplay = false;
   dispatchEvents = false;
   startPosition = 50;
-  fov = 90;
+  fov = 80;
   maxVariantName = 'max';
   /** @type {String[]} */
   cdnIdList = [];

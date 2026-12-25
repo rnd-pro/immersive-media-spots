@@ -107,7 +107,7 @@ All widgets share a base architecture that provides:
 - **CSS theming** — design tokens for toolbar, colors, spacing, and transitions
 - **Plugin system** — extend lifecycle hooks with custom plugins ([→ plugins docs](./docs/plugins.md))
 - **Events** — standard lifecycle events: `ims-load`, `ims-ready`, `ims-error` ([→ events docs](./docs/events.md))
-- **Attribute overrides** — override any JSON config property via HTML attributes
+- **Attribute overrides** — override any JSON config property via HTML attributes; options you leave out use their documented defaults
 
 ## Documentation
 

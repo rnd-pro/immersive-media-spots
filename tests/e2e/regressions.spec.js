@@ -149,6 +149,42 @@ test.describe('shared lifecycle', () => {
     await expect.poll(() => page.evaluate(() => window['imsError'])).toContain('404');
   });
 
+  test('options come from HTML attributes, then the config, then the defaults', async ({ page }) => {
+    await openFixture(page, {
+      widgets: ['gallery'],
+      body: `<ims-gallery id="defaults" src-data="short.json"></ims-gallery>
+        <ims-gallery id="config" src-data="no-loop.json"></ims-gallery>
+        <ims-gallery id="attribute" src-data="no-loop.json" loop="true"></ims-gallery>`,
+      data: {
+        'short.json': { imsType: 'gallery', srcList: imageList(3) },
+        'no-loop.json': { imsType: 'gallery', loop: false, srcList: imageList(3) },
+      },
+    });
+    let ids = [
+      'defaults',
+      'config',
+      'attribute',
+    ];
+    for (let id of ids) {
+      await page.waitForSelector(`#${id}[active]`);
+    }
+    /** @param {boolean} fromScript */
+    let imageBeforeFirst = (fromScript) => page.evaluate(({ ids, fromScript }) => {
+      return ids.map((id) => {
+        /** @type {any} */
+        let gallery = document.getElementById(id);
+        if (fromScript) {
+          let { srcList } = gallery.srcData;
+          gallery.srcData = id === 'defaults' ? { srcList } : { srcList, loop: false };
+        }
+        gallery.prev();
+        return gallery.hotspotState.image;
+      });
+    }, { ids, fromScript });
+    expect(await imageBeforeFirst(false)).toEqual([2, 0, 2]);
+    expect(await imageBeforeFirst(true)).toEqual([2, 0, 2]);
+  });
+
   test('src-data can be changed after the first load', async ({ page }) => {
     let errors = collectPageErrors(page);
     let types = [

@@ -8,7 +8,7 @@ export class ImsVideoData {
   autoplay = false;
 
   hlsSrc = '';
-  hlsSubtitles = true;
+  hlsSubtitles = false;
   sources = [];
   tracks = [];
   coverUrl = '';

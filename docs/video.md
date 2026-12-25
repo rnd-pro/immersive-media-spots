@@ -50,8 +50,6 @@ Video player with HLS support, captions, and custom controls.
 | `coverUrl` | `string` | — | Poster image URL |
 | `hideUi` | `boolean` | `false` | Hide custom controls |
 | `autoplay` | `boolean` | `false` | Auto-play config |
-| `urlTemplate` | `string` | — | URL template with placeholders |
-| `variants` | `string[]` | — | Available size variants |
 
 ## Public API
 

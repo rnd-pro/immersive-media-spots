@@ -4,7 +4,13 @@ export class ImsModelData {
   imsType = 'model';
   version = VERSION;
   hideUi = false;
+  urlTemplate = '';
+  /** @type {String[]} */
+  variants = [];
+  maxVariantName = '';
   autoplay = true;
+  /** @type {String[]} */
+  cdnIdList = [];
   /** @type {String[]} */
   srcList = [];
   dispatchEvents = false;

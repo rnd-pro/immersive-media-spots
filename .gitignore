@@ -21,6 +21,7 @@ test-results/
 .last-run.json
 cit-config.json
 cit
+planning
 
 ## Cloud Images Toolkit
 cit/cit-store/

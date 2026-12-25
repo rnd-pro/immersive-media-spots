@@ -17,7 +17,7 @@ export class ImsSpinnerData {
   isCycled = true;
   motionBlur = false;
   coverUrl = '';
-  showCover = true;
+  showCover = false;
   speed = 50;
   multiplePlay = false;
   dispatchEvents = false;
