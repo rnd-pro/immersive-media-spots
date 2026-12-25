@@ -9,6 +9,7 @@ export class ImsAudioData {
   /** @type {String[]} */
   srcList = [];
   maxVariantName = '';
+  coverUrl = '';
   waveformColor = '';
   progressColor = '';
   dispatchEvents = false;

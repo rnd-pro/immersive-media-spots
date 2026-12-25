@@ -25,6 +25,7 @@ Audio player with waveform visualization.
   "loop": false,
   "waveformColor": "rgba(79, 195, 247, 0.4)",
   "progressColor": "rgba(79, 195, 247, 0.6)",
+  "coverUrl": "./cover.jpg",
   "srcList": ["./audio-file.wav"]
 }
 ```
@@ -39,6 +40,7 @@ Audio player with waveform visualization.
 | `loop` | `boolean` | `false` | Loop playback |
 | `waveformColor` | `string` | — | Waveform fill color |
 | `progressColor` | `string` | — | Progress indicator color |
+| `coverUrl` | `string` | — | Image behind the waveform and the toolbar. It is fitted into the widget, and without a height in CSS it sets the height of the widget. [Hotspots](./hotspots.md) are placed relative to it |
 | `hideUi` | `boolean` | `false` | Hide toolbar |
 
 ## Public API

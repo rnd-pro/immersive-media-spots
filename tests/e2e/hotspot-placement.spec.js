@@ -108,6 +108,39 @@ test('spots of ims-video are placed relative to the picture', async ({ page }) =
   await expect.poll(() => getSpotPosition(page)).toEqual([110, 120]);
 });
 
+test('spots of ims-audio are placed relative to the cover', async ({ page }) => {
+  let [coverUrl] = imageList(1, '900x900');
+  await openFixture(page, {
+    widgets: [
+      'audio',
+      'hotspots',
+    ],
+    body: `<ims-audio src-data="data.json">${SPOTS}</ims-audio>`,
+    data: {
+      'data.json': { imsType: 'audio', coverUrl, srcList: ['/wgt/audio/test-audio.wav'] },
+      'spots.json': { imsType: 'hotspots', spots: [{ id: 'a', label: 'A', x: 0.2, y: 0.4 }] },
+    },
+  });
+  await expect.poll(() => getSpotPosition(page)).toEqual([110, 120]);
+
+  // Without a height of its own the widget takes the shape of the cover
+  await page.evaluate(() => {
+    /** @type {HTMLElement} */
+    let widget = document.querySelector('ims-audio');
+    widget.style.height = 'auto';
+  });
+  await expect.poll(() => getSpotPosition(page)).toEqual([80, 160]);
+
+  // The player stays usable without the cover
+  await page.evaluate(() => {
+    /** @type {any} */ (document.querySelector('ims-audio')).srcData = {
+      coverUrl: 'missing.jpg',
+      srcList: ['/wgt/audio/test-audio.wav'],
+    };
+  });
+  await expect.poll(() => page.evaluate(() => document.querySelector('ims-audio').clientHeight)).toBe(80);
+});
+
 test('an anchored spot stays on its object in the panorama', async ({ page }) => {
   // A red circle at 40 degrees to the right and 20 degrees up from the image center
   let image = `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900">

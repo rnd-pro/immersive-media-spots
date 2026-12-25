@@ -69,7 +69,7 @@ Or managed automatically by `ims-viewer`:
 
 ## State-Bound Coordinates
 
-Coordinates are normalized (0…1) relative to the picture that the widget shows, not to the widget itself. When the widget has another shape than the picture, for example in fullscreen, spots stay on their objects. `ims-audio` and `ims-map` have no picture, so their spots are placed relative to the widget.
+Coordinates are normalized (0…1) relative to the picture that the widget shows, not to the widget itself. When the widget has another shape than the picture, for example in fullscreen, spots stay on their objects. `ims-map`, and `ims-audio` without `coverUrl`, have no picture, so their spots are placed relative to the widget.
 
 Every widget exposes a `hotspotState` getter returning a keyed state object. The table below shows the state keys for each widget type:
 

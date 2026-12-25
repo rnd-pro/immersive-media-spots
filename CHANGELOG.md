@@ -30,6 +30,7 @@ These changes can affect existing pages:
 ### Added
 - Keyboard access: toolbar buttons, volume sliders and hotspots work with Tab, Enter, Space and arrow keys, with a visible focus outline (`--ims-focus-outline`)
 - `ims-hotspots`: `anchor` option for `ims-pano` and `ims-model`. The spot stays on its object when the view is turned, tilted or zoomed
+- `ims-audio`: `coverUrl` option, an image behind the waveform and the toolbar. Hotspots are placed relative to it
 - `ims-map`: `attribution` option for the credits of other tile providers
 - `ims-model`: `envMapUrl` option, a panorama image that the model reflects
 - `ims-diff`: toolbar button and `toggleFilters()` method to compare filtered and original images

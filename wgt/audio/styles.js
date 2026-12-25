@@ -17,6 +17,17 @@ canvas {
   height: 80px;
   cursor: pointer;
 }
+img {
+  flex: auto;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+
+  &:not([hidden]) + canvas {
+    position: absolute;
+    bottom: 0;
+  }
+}
 :host([no-ui]) ims-audio-toolbar {
   display: none;
 }

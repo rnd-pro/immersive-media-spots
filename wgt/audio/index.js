@@ -3,6 +3,7 @@ import { ImsAudioData } from './ImsAudioData.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
 import { formatTime } from '../../lib/formatTime.js';
+import { getPictureRect } from '../../lib/fitPicture.js';
 
 export class ImsAudio extends ImsBaseClass {
 
@@ -38,6 +39,22 @@ export class ImsAudio extends ImsBaseClass {
       let val = parseFloat(e.currentTarget.$.value);
       this.setVolume(val);
     },
+
+    onCoverLoad: () => {
+      this.ref.cover.hidden = false;
+    },
+
+    // The player works without the picture
+    onCoverError: () => {
+      this.#reportError(`Cover loading failed: ${this.srcData.coverUrl}`);
+    },
+  }
+
+  /** @param {string} message */
+  #reportError(message) {
+    let error = new Error(message);
+    this.onError(error);
+    this.emit(ImsEvents.ERROR, { error });
   }
 
   /** Toggle play/pause */
@@ -90,6 +107,25 @@ export class ImsAudio extends ImsBaseClass {
 
   get hotspotState() {
     return { time: this.#audio?.currentTime ?? 0 };
+  }
+
+  get pictureRect() {
+    let { cover } = this.ref;
+    return cover ? getPictureRect(cover, {
+      width: cover.naturalWidth,
+      height: cover.naturalHeight,
+    }) : null;
+  }
+
+  #initCover() {
+    let { cover } = this.ref;
+    let { coverUrl } = this.srcData;
+    cover.hidden = true;
+    if (coverUrl) {
+      cover.src = coverUrl;
+    } else {
+      cover.removeAttribute('src');
+    }
   }
 
   /**
@@ -164,6 +200,7 @@ export class ImsAudio extends ImsBaseClass {
 
   init() {
     this.#dispose();
+    this.#initCover();
     let audioSrc = this.srcData.srcList?.[0];
     if (!audioSrc) return;
 
@@ -180,9 +217,7 @@ export class ImsAudio extends ImsBaseClass {
         audio.src = audioSrc;
         return;
       }
-      let error = new Error(`Audio loading failed: ${audioSrc}`);
-      this.onError(error);
-      this.emit(ImsEvents.ERROR, { error });
+      this.#reportError(`Audio loading failed: ${audioSrc}`);
     });
 
     audio.addEventListener('loadedmetadata', () => {
