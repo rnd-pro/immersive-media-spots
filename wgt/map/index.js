@@ -2,7 +2,7 @@ import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
 import { ImsMapData } from './ImsMapData.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
-import { ImsButton } from '../../lib/ims-button.js';
+import '../../lib/ims-button.js';
 import { LeafletMap, TileLayer, Marker, DivIcon } from 'leaflet';
 
 // Keep in sync with the exact leaflet version in package.json.
@@ -133,7 +133,8 @@ export class ImsMap extends ImsBaseClass {
       popup.append(label);
     }
     if (m.url || m.targetSrcData || m.action || m.api) {
-      let button = new ImsButton();
+      // On a CDN each widget has its own copy of the class, and only the first copy is registered
+      let button = document.createElement('ims-button');
       button.setAttribute('icon', 'right');
       if (m.label) {
         button.setAttribute('aria-label', m.label);

@@ -81,6 +81,24 @@ test.describe('ims-map', () => {
     await expect(popup).toBeHidden();
   });
 
+  test('the popup button works when another copy of the library has registered it first', async ({ page }) => {
+    await openFixture(page, {
+      widgets: ['map'],
+      body: `<script>customElements.define('ims-button', class extends HTMLElement {});</script>
+        <ims-map src-data="data.json"></ims-map>`,
+      data: {
+        'data.json': {
+          imsType: 'map',
+          tileUrl: TILE_URL,
+          markers: [{ lat: 0, lng: 0, label: 'Label', api: { setZoom: 5 } }],
+        },
+      },
+    });
+    await page.waitForSelector('ims-map[active]');
+    await openPopup(page, 0);
+    await expect(page.locator('ims-map .leaflet-popup-content ims-button')).toHaveCount(1);
+  });
+
   test('credits of a tile provider are shown as text and web links', async ({ page }) => {
     await openMap(page, {
       attribution: [
