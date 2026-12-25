@@ -32,6 +32,7 @@ Interactive tile-based map widget powered by [Leaflet.js](https://leafletjs.com/
 | `minZoom` | `number` | `1` | Minimum zoom level |
 | `maxZoom` | `number` | `18` | Maximum zoom level |
 | `tileUrl` | `string` | OpenStreetMap | Tile layer URL template |
+| `attribution` | `array` | `[]` | Credits for the tiles: a list of `{ text, url }` items, `url` is optional |
 | `markers` | `array` | `[]` | Array of marker objects |
 
 ### Marker Object
@@ -40,8 +41,8 @@ Interactive tile-based map widget powered by [Leaflet.js](https://leafletjs.com/
 |---|---|---|
 | `lat` | `number` | Latitude |
 | `lng` | `number` | Longitude |
-| `label` | `string` | Popup text |
-| `color` | `string` | Custom pin color (hex). Renders an SVG pin icon |
+| `label` | `string` | Popup text. HTML tags are shown as text |
+| `color` | `string` | Custom pin color (any CSS color). Renders an SVG pin icon |
 | `url` | `string` | URL to open in a new tab on action click |
 | `targetSrcData` | `string` | Path to another IMS data file for scene navigation |
 | `targetHotspotsData` | `string` | Path to hotspots data for the target scene |
@@ -76,14 +77,20 @@ When a marker has any action field (`url`, `targetSrcData`, `action`, `api`), cl
 
 ## Custom Tile Providers
 
-Override the default OpenStreetMap tiles:
+Override the default OpenStreetMap tiles and add the credits that the provider requires:
 
 ```json
 {
   "imsType": "map",
   "center": [51.505, -0.09],
   "zoom": 13,
-  "tileUrl": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+  "maxZoom": 17,
+  "tileUrl": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+  "attribution": [
+    { "text": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright" },
+    { "text": "SRTM" },
+    { "text": "© OpenTopoMap (CC-BY-SA)", "url": "https://opentopomap.org" }
+  ]
 }
 ```
 
@@ -105,7 +112,9 @@ Leaflet's CSS is loaded from CDN and injected into Shadow DOM via `adoptedStyleS
 
 ## Attribution
 
-When using the default OpenStreetMap tiles, attribution `© OpenStreetMap contributors` is **required** by the [ODbL license](https://www.openstreetmap.org/copyright). For tiles from `openstreetmap.org` the widget puts it behind an "i" button in the top right corner, also when `hideUi` is on. The credit is folded until the visitor clicks the button. For other tile providers the widget shows no credit, so add the one they require to your page.
+When using the default OpenStreetMap tiles, attribution `© OpenStreetMap contributors` is **required** by the [ODbL license](https://www.openstreetmap.org/copyright). For tiles from `openstreetmap.org` the widget adds it automatically. For other tile providers set the credits they require in the `attribution` option.
+
+The credits are behind an "i" button in the top right corner, also when `hideUi` is on. They are folded until the visitor clicks the button.
 
 Leaflet.js attribution is optional (BSD 2-Clause).
 

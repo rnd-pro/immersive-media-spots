@@ -43,10 +43,10 @@ Video player with HLS support, captions, and custom controls.
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `imsType` | `string` | `'video'` | Widget type identifier |
-| `sources` | `object[]` | — | Video source descriptors (`{ src, type }`) |
+| `sources` | `object[]` | — | Video source descriptors (`{ src, type, media }`) |
 | `hlsSrc` | `string` | — | HLS stream URL |
 | `hlsSubtitles` | `boolean` | `false` | Enable HLS subtitles |
-| `tracks` | `object[]` | — | Text track descriptors (`{ src, kind, srclang, label }`) |
+| `tracks` | `object[]` | — | Text track descriptors (`{ src, kind, srclang, label, default }`) |
 | `coverUrl` | `string` | — | Poster image URL |
 | `showCover` | `boolean` | `true` | Show the poster image before playback |
 | `hideUi` | `boolean` | `false` | Hide custom controls |

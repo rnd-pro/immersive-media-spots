@@ -16,6 +16,40 @@ import { Hls } from 'hls.js/dist/hls.mjs';
 //   CAP_OFF: 'captions_off',
 // };
 
+const MEDIA_CHILD_ATTRIBUTES = {
+  source: [
+    'src',
+    'type',
+    'media',
+  ],
+  track: [
+    'src',
+    'kind',
+    'srclang',
+    'label',
+    'default',
+  ],
+};
+
+/**
+ * Applies only the known attributes, so a config cannot add event handlers.
+ *
+ * @param {'source' | 'track'} tag
+ * @param {Object<string, any>} desc
+ */
+function createMediaChild(tag, desc) {
+  let el = document.createElement(tag);
+  for (let name of MEDIA_CHILD_ATTRIBUTES[tag]) {
+    let value = desc[name];
+    if (value === true) {
+      el.toggleAttribute(name, true);
+    } else if (value) {
+      el.setAttribute(name, value);
+    }
+  }
+  return el;
+}
+
 export class ImsVideo extends ImsBaseClass {
 
   dataClass = ImsVideoData;
@@ -108,18 +142,6 @@ export class ImsVideo extends ImsBaseClass {
     },
   };
 
-  /**
-   * @param {Object<string, any>} desc
-   */
-  #desc2attrs(desc) {
-    let attrs = [];
-    for (let attr in desc) {
-      let val = attr === 'src' ? desc[attr] : desc[attr];
-      attrs.push(`${attr}="${val}"`);
-    }
-    return attrs.join(' ');
-  }
-
   #initTracks() {
     [...this.#video.textTracks].forEach((track) => {
       track.mode = 'hidden';
@@ -156,19 +178,12 @@ export class ImsVideo extends ImsBaseClass {
       }
       this.$.noSubtitles = !this.srcData.hlsSubtitles;
     } else {
-      let html = '';
-      this.srcData.sources.forEach((srcDesc) => {
-        html += /*html*/ `<source ${this.#desc2attrs(srcDesc)}>`;
-      });
-      
-      this.$.noSubtitles = !this.srcData.tracks?.length;
-      if (!this.$.noSubtitles) {
-        this.srcData.tracks.forEach((trackDesc) => {
-          html += /*html*/ `<track ${this.#desc2attrs(trackDesc)}>`;
-        });
-      }
-
-      this.#video.innerHTML = html;
+      let tracks = this.srcData.tracks || [];
+      this.$.noSubtitles = !tracks.length;
+      this.#video.replaceChildren(
+        ...this.srcData.sources.map((desc) => createMediaChild('source', desc)),
+        ...tracks.map((desc) => createMediaChild('track', desc)),
+      );
       this.#video.load();
       this.#initTracks();
     }

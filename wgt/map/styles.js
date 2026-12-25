@@ -51,6 +51,7 @@ export const styles = css`
     z-index: 10000;
     box-sizing: content-box;
     min-height: 20px;
+    margin-left: 10px;
     padding: 2px 24px 2px 0;
     border-radius: 12px;
     background-color: #fff;
@@ -97,7 +98,7 @@ export const styles = css`
     border: none !important;
   }
 
-  .ims-map-popup-label {
+  .ims-map-popup-label:not(:last-child) {
     margin-bottom: 4px;
   }
 

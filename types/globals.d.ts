@@ -25,6 +25,11 @@ interface ImsMapMarker {
   api?: Record<string, any>;
 }
 
+interface ImsMapCredit {
+  text: string;
+  url?: string;
+}
+
 // --- Hotspots Data Types ---
 
 interface HotspotVisibility {

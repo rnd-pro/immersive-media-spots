@@ -19,17 +19,21 @@ async function getLeafletSheet() {
   return leafletSheet;
 }
 
+const PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
+  <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="currentColor" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="12.5" cy="12.5" r="5" fill="#fff"/>
+</svg>`;
+
 /**
  * @param {string} color
  * @returns {DivIcon}
  */
 function createPinIcon(color) {
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
-    <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="${color}" stroke="#fff" stroke-width="1.5"/>
-    <circle cx="12.5" cy="12.5" r="5" fill="#fff"/>
-  </svg>`;
+  let pin = document.createElement('div');
+  pin.innerHTML = PIN_SVG;
+  pin.style.color = color;
   return new DivIcon({
-    html: svg,
+    html: pin,
     className: 'ims-map-pin',
     iconSize: [25, 41],
     iconAnchor: [12, 41],
@@ -38,19 +42,15 @@ function createPinIcon(color) {
 }
 
 /**
- * @param {ImsMapMarker} m
- * @returns {string}
+ * @param {ImsMapCredit} credit
+ * @returns {string} HTML with the text escaped
  */
-function buildPopupHtml(m) {
-  let hasAction = m.url || m.targetSrcData || m.action || m.api;
-  let label = m.label || '';
-  if (!hasAction) return label;
-  let parts = [];
-  if (label) {
-    parts.push(`<div class="ims-map-popup-label">${label}</div>`);
-  }
-  parts.push('<a class="ims-map-popup-action" href="#">\u2192</a>');
-  return parts.join('');
+function buildCreditHtml({ text, url }) {
+  let link = document.createElement('a');
+  link.textContent = text;
+  link.href = url || '';
+  let isWebLink = url && ['http:', 'https:'].includes(link.protocol);
+  return isWebLink ? link.outerHTML : link.innerHTML;
 }
 
 export class ImsMap extends ImsBaseClass {
@@ -92,7 +92,10 @@ export class ImsMap extends ImsBaseClass {
 
     let tiles = new TileLayer(tileUrl).addTo(this.#map);
     // Leaflet supplies the credit that the OSM license requires for its tiles
-    this.$.credit = tiles.getAttribution() || '';
+    this.$.credit = [
+      tiles.getAttribution(),
+      ...this.srcData.attribution.map(buildCreditHtml),
+    ].filter(Boolean).join(' | ');
 
     if (this.srcData.markers?.length) {
       for (let m of this.srcData.markers) {
@@ -102,27 +105,42 @@ export class ImsMap extends ImsBaseClass {
         }
         /** @type {any} */
         let marker = new Marker([m.lat, m.lng], opts).addTo(this.#map);
-        let hasAction = m.url || m.targetSrcData || m.action || m.api;
-        let popupHtml = buildPopupHtml(m);
-        if (popupHtml) {
-          marker.bindPopup(popupHtml);
-        }
-        if (hasAction) {
-          marker.on('popupopen', (e) => {
-            let actionEl = e.popup.getElement()?.querySelector('.ims-map-popup-action');
-            if (actionEl) {
-              actionEl.addEventListener('click', (ev) => {
-                ev.preventDefault();
-                this.#onMarkerAction(m);
-                marker.closePopup();
-              });
-            }
-          });
+        let popup = this.#createPopup(m, () => marker.closePopup());
+        if (popup.hasChildNodes()) {
+          marker.bindPopup(popup);
         }
       }
     }
 
     this.$.progress = 100;
+  }
+
+  /**
+   * @param {ImsMapMarker} m
+   * @param {() => void} close
+   * @returns {HTMLElement} empty when the marker has nothing to show
+   */
+  #createPopup(m, close) {
+    let popup = document.createElement('div');
+    if (m.label) {
+      let label = document.createElement('div');
+      label.className = 'ims-map-popup-label';
+      label.textContent = m.label;
+      popup.append(label);
+    }
+    if (m.url || m.targetSrcData || m.action || m.api) {
+      let action = document.createElement('a');
+      action.className = 'ims-map-popup-action';
+      action.href = '#';
+      action.textContent = '\u2192';
+      action.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.#onMarkerAction(m);
+        close();
+      });
+      popup.append(action);
+    }
+    return popup;
   }
 
   /**
