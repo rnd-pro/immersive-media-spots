@@ -3,7 +3,10 @@ import { test, expect } from '@playwright/test';
 test.describe('ims-spinner', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/wgt/spinner/test.html');
-    await page.waitForSelector('ims-spinner');
+    // The frame is set when the config is loaded
+    await page.waitForFunction(() => {
+      return /** @type {any} */ (document.querySelector('ims-spinner')).currentFrame !== undefined;
+    });
   });
 
   test('renders custom element', async ({ page }) => {
