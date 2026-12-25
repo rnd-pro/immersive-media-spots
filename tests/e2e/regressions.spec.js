@@ -710,6 +710,35 @@ test.describe('half-hour timezone', () => {
 
 test.describe('hotspots and navigation', () => {
 
+  test('spots of ims-pano wait for the image, and appear also when it fails to load', async ({ page }) => {
+    /** @type {string[]} */
+    let errors = [];
+    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+    let [slowUrl] = imageList(1);
+    await openFixture(page, {
+      widgets: [
+        'pano',
+        'hotspots',
+      ],
+      body: `<ims-pano src-data="slow.json"><ims-hotspots src-data="spots.json"></ims-hotspots></ims-pano>
+        <ims-pano src-data="missing.json"><ims-hotspots src-data="spots.json"></ims-hotspots></ims-pano>`,
+      data: {
+        'slow.json': { imsType: 'pano', srcList: [slowUrl] },
+        'missing.json': { imsType: 'pano', srcList: ['missing.jpg'] },
+        'spots.json': { imsType: 'hotspots', spots: [{ id: 'a', label: 'A', x: 0.5, y: 0.5 }] },
+      },
+      imageDelay: () => 1000,
+    });
+    let slow = page.locator('ims-pano').first();
+    let missing = page.locator('ims-pano').last();
+    await expect(missing.locator('.spot')).toBeVisible();
+    expect(errors.some((text) => text.includes('Panorama image failed to load: missing.jpg'))).toBe(true);
+    await expect(slow.locator('ims-hotspots')).toBeHidden();
+    await expect(slow.locator('ims-preloader')).not.toHaveAttribute('hidden');
+    await expect(slow.locator('.spot')).toBeVisible();
+    await expect(slow).toHaveAttribute('active');
+  });
+
   test('spots emit the documented events, and hidden spots ignore the pointer', async ({ page }) => {
     await openFixture(page, {
       widgets: [

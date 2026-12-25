@@ -1,4 +1,4 @@
-import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
+import { ImsBaseClass, ImsEvents } from '../../lib/ImsBaseClass.js';
 import { ImsPanoData } from './ImsPanoData.js';
 import * as THREE from 'three';
 import { template } from './template.js';
@@ -116,23 +116,15 @@ export class ImsPano extends ImsBaseClass {
     this.#camera.updateProjectionMatrix();
   }
 
-  init() {
+  async init() {
     this.#dispose();
     this.#renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
     });
-    this.#scene = new THREE.Scene();
+    // The scene is replaced when the widget gets new data, and cleared when it is removed
+    let scene = new THREE.Scene();
+    this.#scene = scene;
     this.#camera = new THREE.PerspectiveCamera(this.srcData.fov || 80, this.rect.width / this.rect.height, 1, 1100 );
-    let geometry = new THREE.SphereGeometry(500, 60, 40);
-    geometry.scale(-1, 1, 1);
-    geometry.rotateY(THREE.MathUtils.degToRad(180));
-    let texture = new THREE.TextureLoader().load(this.srcData.srcList[0]);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    let material = new THREE.MeshBasicMaterial({
-      map: texture,
-    });
-    this.#pano = new THREE.Mesh(geometry, material);
-    this.#scene.add(this.#pano);
     // The position is a percentage of the image width, and the image center is at 0 degrees
     this.lookAt((this.srcData.startPosition - 50) * 3.6, 0);
     this.#renderer.setPixelRatio(window.devicePixelRatio);
@@ -143,11 +135,37 @@ export class ImsPano extends ImsBaseClass {
       this.$.manual = true;
       this.ref.toolbar.$.playStateIcon = 'play';
     }
-    this.#renderer.setAnimationLoop(this.#animate);
     this.style.touchAction = 'none';
     this.addEventListener('pointerdown', this.#onPointerDown);
     this.addEventListener('wheel', this.#onDocumentMouseWheel);
+
+    let imageUrl = this.srcData.srcList[0];
+    let texture = await new THREE.TextureLoader().loadAsync(imageUrl).catch(() => null);
+    if (scene !== this.#scene) {
+      texture?.dispose();
+      return;
+    }
+    if (texture) {
+      this.#pano = this.#createSphere(texture);
+      scene.add(this.#pano);
+    } else {
+      let error = new Error(`Panorama image failed to load: ${imageUrl}`);
+      this.onError(error);
+      this.emit(ImsEvents.ERROR, { error });
+    }
+    this.#renderer.setAnimationLoop(this.#animate);
     this.$.progress = 100;
+  }
+
+  /** @param {THREE.Texture} texture */
+  #createSphere(texture) {
+    let geometry = new THREE.SphereGeometry(500, 60, 40);
+    geometry.scale(-1, 1, 1);
+    geometry.rotateY(THREE.MathUtils.degToRad(180));
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+      map: texture,
+    }));
   }
 
   get hotspotState() {
@@ -195,6 +213,8 @@ export class ImsPano extends ImsBaseClass {
     this.#pano?.geometry.dispose();
     this.#pano?.material.map?.dispose();
     this.#pano?.material.dispose();
+    this.#pano = null;
+    this.#scene = null;
     this.#renderer?.dispose();
   }
 
