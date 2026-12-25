@@ -243,7 +243,8 @@ let scenes = {
     ], -1), {
       action: 'toggleAutoRotate',
     }),
-    createSpots('No grease', onBothSides([0.27, -0.67, 0]), {
+    // On the balls, but not at the bottom: the toolbar covers it in a small viewer
+    createSpots('No grease', onBothSides([0.27, -0.4, 0.54]), {
       scene: 'journal',
     }),
   ],
@@ -252,7 +253,8 @@ let scenes = {
     createSpots('Fit this bearing', onBothSides([0.27, 0.9, 0]), {
       scene: 'repair',
     }),
-    createSpots('Compare with the old one', onBothSides([0.27, -0.67, 0]), {
+    // On the inner ring, so the long label fits into a small viewer
+    createSpots('Compare with the old one', onBothSides([0.27, -0.4, 0]), {
       scene: 'bearing',
     }),
   ],
