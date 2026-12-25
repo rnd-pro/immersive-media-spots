@@ -1,0 +1,13 @@
+{
+  "imsType": "diff",
+  "startPosition": 34,
+  "urlTemplate": "https://rnd-pro.com/idn/{UID}/{VARIANT}",
+  "variants": [
+    "860",
+    "2048"
+  ],
+  "cdnIdList": [
+    "40a7e378-3431-490e-bb72-b07c320bd400",
+    "61881ed3-30c9-491a-f8df-61446d635a00"
+  ]
+}

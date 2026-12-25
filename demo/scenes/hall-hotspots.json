@@ -1,0 +1,74 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "p-102-vibrates",
+      "label": "P-102 vibrates",
+      "targetSrcData": "./scenes/pump.json",
+      "targetHotspotsData": "./scenes/pump-hotspots.json",
+      "anchor": {
+        "yaw": 155.669,
+        "pitch": 1.089
+      }
+    },
+    {
+      "id": "listen-to-p-101",
+      "label": "Listen to P-101",
+      "targetSrcData": "./scenes/sound-101.json",
+      "targetHotspotsData": "./scenes/sound-101-hotspots.json",
+      "anchor": {
+        "yaw": -157.345,
+        "pitch": 1.103
+      }
+    },
+    {
+      "id": "new-bearing",
+      "label": "New bearing",
+      "targetSrcData": "./scenes/bearing-new.json",
+      "targetHotspotsData": "./scenes/bearing-new-hotspots.json",
+      "anchor": {
+        "yaw": -126.576,
+        "pitch": -1.89
+      }
+    },
+    {
+      "id": "repair-video",
+      "label": "Repair video",
+      "targetSrcData": "./scenes/repair.json",
+      "targetHotspotsData": "./scenes/repair-hotspots.json",
+      "anchor": {
+        "yaw": -121.167,
+        "pitch": 9.307
+      }
+    },
+    {
+      "id": "inspection-journal",
+      "label": "Inspection journal",
+      "targetSrcData": "./scenes/journal.json",
+      "targetHotspotsData": "./scenes/journal-hotspots.json",
+      "anchor": {
+        "yaw": -47.891,
+        "pitch": -9.794
+      }
+    },
+    {
+      "id": "thermal-camera",
+      "label": "Thermal camera",
+      "targetSrcData": "./scenes/heat.json",
+      "targetHotspotsData": "./scenes/heat-hotspots.json",
+      "anchor": {
+        "yaw": 52.023,
+        "pitch": 6.24
+      }
+    },
+    {
+      "id": "go-outside",
+      "label": "Go outside",
+      "targetSrcData": "./scenes/map.json",
+      "anchor": {
+        "yaw": 93.117,
+        "pitch": -0.85
+      }
+    }
+  ]
+}

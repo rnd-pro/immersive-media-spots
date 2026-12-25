@@ -1,0 +1,52 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "listen-to-p-102",
+      "label": "Listen to P-102",
+      "targetSrcData": "./scenes/sound-fixed.json",
+      "targetHotspotsData": "./scenes/sound-fixed-hotspots.json",
+      "anchor": {
+        "yaw": 155.669,
+        "pitch": 1.089
+      }
+    },
+    {
+      "id": "cracked-bearing",
+      "label": "Cracked bearing",
+      "targetSrcData": "./scenes/bearing.json",
+      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "anchor": {
+        "yaw": -126.576,
+        "pitch": -1.89
+      }
+    },
+    {
+      "id": "repair-video",
+      "label": "Repair video",
+      "targetSrcData": "./scenes/repair.json",
+      "targetHotspotsData": "./scenes/repair-hotspots.json",
+      "anchor": {
+        "yaw": -121.167,
+        "pitch": 9.307
+      }
+    },
+    {
+      "id": "p-102-52-c",
+      "label": "P-102, 52 °C",
+      "anchor": {
+        "yaw": 52.023,
+        "pitch": 6.24
+      }
+    },
+    {
+      "id": "go-outside",
+      "label": "Go outside",
+      "targetSrcData": "./scenes/map-fixed.json",
+      "anchor": {
+        "yaw": 93.117,
+        "pitch": -0.85
+      }
+    }
+  ]
+}

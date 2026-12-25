@@ -1,0 +1,46 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "next-photo",
+      "label": "Next photo",
+      "action": "next",
+      "x": 0.622,
+      "y": 0.608,
+      "visible": {
+        "image": 0
+      }
+    },
+    {
+      "id": "next-photo",
+      "label": "Next photo",
+      "action": "next",
+      "x": 0.685,
+      "y": 0.663,
+      "visible": {
+        "image": 1
+      }
+    },
+    {
+      "id": "next-photo",
+      "label": "Next photo",
+      "action": "next",
+      "x": 0.705,
+      "y": 0.747,
+      "visible": {
+        "image": 2
+      }
+    },
+    {
+      "id": "no-grease-in-december",
+      "label": "No grease in December",
+      "targetSrcData": "./scenes/bearing.json",
+      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "x": 0.75,
+      "y": 0.818,
+      "visible": {
+        "image": 3
+      }
+    }
+  ]
+}

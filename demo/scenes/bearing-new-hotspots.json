@@ -1,0 +1,77 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "fit-this-bearing",
+      "label": "Fit this bearing",
+      "targetSrcData": "./scenes/repair.json",
+      "targetHotspotsData": "./scenes/repair-hotspots.json",
+      "anchor": {
+        "point": [
+          0.141,
+          0.9,
+          -0.23
+        ],
+        "normal": [
+          0.523,
+          0,
+          -0.853
+        ]
+      }
+    },
+    {
+      "id": "fit-this-bearing-2",
+      "label": "Fit this bearing",
+      "targetSrcData": "./scenes/repair.json",
+      "targetHotspotsData": "./scenes/repair-hotspots.json",
+      "anchor": {
+        "point": [
+          -0.141,
+          0.9,
+          0.23
+        ],
+        "normal": [
+          -0.523,
+          0,
+          0.853
+        ]
+      }
+    },
+    {
+      "id": "compare-with-the-old-one",
+      "label": "Compare with the old one",
+      "targetSrcData": "./scenes/bearing.json",
+      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "anchor": {
+        "point": [
+          0.141,
+          -0.67,
+          -0.23
+        ],
+        "normal": [
+          0.523,
+          0,
+          -0.853
+        ]
+      }
+    },
+    {
+      "id": "compare-with-the-old-one-2",
+      "label": "Compare with the old one",
+      "targetSrcData": "./scenes/bearing.json",
+      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "anchor": {
+        "point": [
+          -0.141,
+          -0.67,
+          0.23
+        ],
+        "normal": [
+          -0.523,
+          0,
+          0.853
+        ]
+      }
+    }
+  ]
+}

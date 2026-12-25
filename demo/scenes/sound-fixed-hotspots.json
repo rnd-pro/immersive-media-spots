@@ -1,0 +1,31 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "listen",
+      "label": "Listen",
+      "action": "play",
+      "x": 0.46,
+      "y": 0.225,
+      "visible": {
+        "time": [
+          0,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "p-102-runs-quietly",
+      "label": "P-102 runs quietly",
+      "targetSrcData": "./scenes/map-fixed.json",
+      "x": 0.46,
+      "y": 0.225,
+      "visible": {
+        "time": [
+          1,
+          9
+        ]
+      }
+    }
+  ]
+}

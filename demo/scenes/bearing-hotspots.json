@@ -1,0 +1,76 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "crack-in-the-outer-ring",
+      "label": "Crack in the outer ring",
+      "targetSrcData": "./scenes/repair.json",
+      "targetHotspotsData": "./scenes/repair-hotspots.json",
+      "anchor": {
+        "point": [
+          -0.137,
+          0.839,
+          -0.401
+        ],
+        "normal": [
+          0.523,
+          0,
+          -0.853
+        ]
+      }
+    },
+    {
+      "id": "turn-over",
+      "label": "Turn over",
+      "action": "toggleAutoRotate",
+      "anchor": {
+        "point": [
+          -0.676,
+          0.646,
+          -0.098
+        ],
+        "normal": [
+          -0.523,
+          0,
+          0.853
+        ]
+      }
+    },
+    {
+      "id": "no-grease",
+      "label": "No grease",
+      "targetSrcData": "./scenes/journal.json",
+      "targetHotspotsData": "./scenes/journal-hotspots.json",
+      "anchor": {
+        "point": [
+          0.141,
+          -0.67,
+          -0.23
+        ],
+        "normal": [
+          0.523,
+          0,
+          -0.853
+        ]
+      }
+    },
+    {
+      "id": "no-grease-2",
+      "label": "No grease",
+      "targetSrcData": "./scenes/journal.json",
+      "targetHotspotsData": "./scenes/journal-hotspots.json",
+      "anchor": {
+        "point": [
+          -0.141,
+          -0.67,
+          0.23
+        ],
+        "normal": [
+          -0.523,
+          0,
+          0.853
+        ]
+      }
+    }
+  ]
+}

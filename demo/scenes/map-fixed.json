@@ -1,0 +1,25 @@
+{
+  "imsType": "map",
+  "center": [
+    -21.943,
+    -49.821
+  ],
+  "zoom": 3,
+  "minZoom": 2,
+  "maxZoom": 3,
+  "tileUrl": "./media/map/{z}/{x}/{y}.webp",
+  "markers": [
+    {
+      "lat": -18.932,
+      "lng": -60.75,
+      "label": "All pumps run"
+    },
+    {
+      "lat": -34.902,
+      "lng": -41.304,
+      "label": "Pump hall",
+      "targetSrcData": "./scenes/hall-fixed.json",
+      "targetHotspotsData": "./scenes/hall-fixed-hotspots.json"
+    }
+  ]
+}

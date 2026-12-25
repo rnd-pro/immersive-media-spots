@@ -1,0 +1,21 @@
+{
+  "imsType": "gallery",
+  "loop": false,
+  "captions": [
+    "March 12",
+    "June 11",
+    "September 10",
+    "December 22"
+  ],
+  "urlTemplate": "https://rnd-pro.com/idn/{UID}/{VARIANT}",
+  "variants": [
+    "860",
+    "2048"
+  ],
+  "cdnIdList": [
+    "29dc70b5-8af1-4809-772a-aa5b49ad5800",
+    "73dea723-ac7c-42f8-2ab7-67470df4ed00",
+    "bceef5fe-ea0f-45c9-74b5-7d961187ed00",
+    "95325be2-fc2b-4508-e5ee-38d77009a500"
+  ]
+}

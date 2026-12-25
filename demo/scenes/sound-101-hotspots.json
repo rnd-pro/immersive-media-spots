@@ -1,0 +1,44 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "listen",
+      "label": "Listen",
+      "action": "play",
+      "x": 0.54,
+      "y": 0.225,
+      "visible": {
+        "time": [
+          0,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "even-sound",
+      "label": "Even sound",
+      "x": 0.54,
+      "y": 0.225,
+      "visible": {
+        "time": [
+          1,
+          9
+        ]
+      }
+    },
+    {
+      "id": "compare-with-p-102",
+      "label": "Compare with P-102",
+      "targetSrcData": "./scenes/sound-102.json",
+      "targetHotspotsData": "./scenes/sound-102-hotspots.json",
+      "x": 0.09,
+      "y": 0.11,
+      "visible": {
+        "time": [
+          1,
+          9
+        ]
+      }
+    }
+  ]
+}

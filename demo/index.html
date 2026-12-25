@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find the fault</title>
+  <style>
+    body {
+      display: grid;
+      place-items: center;
+      height: 100dvh;
+      margin: 0;
+      background: #1a1b1b;
+    }
+
+    /* The shape of the pictures, so they fill the viewer */
+    ims-viewer {
+      width: 100%;
+      max-width: 1000px;
+      aspect-ratio: 1.2;
+    }
+  </style>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/immersive-media-spots@1.4.0/viewer/+esm"></script>
+</head>
+<body>
+  <ims-viewer src-data="./scenes/map.json" version="1.4.0"></ims-viewer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "imsType": "hotspots",
+  "spots": [
+    {
+      "id": "bearing-86-c",
+      "label": "Bearing, 86 °C",
+      "targetSrcData": "./scenes/bearing.json",
+      "targetHotspotsData": "./scenes/bearing-hotspots.json",
+      "x": 0.435,
+      "y": 0.35,
+      "visible": {
+        "share": [
+          0,
+          44
+        ]
+      }
+    },
+    {
+      "id": "other-pumps",
+      "label": "Other pumps",
+      "targetSrcData": "./scenes/hall-hot.json",
+      "targetHotspotsData": "./scenes/hall-hot-hotspots.json",
+      "x": 0.88,
+      "y": 0.27,
+      "visible": {
+        "share": [
+          0,
+          88
+        ]
+      }
+    },
+    {
+      "id": "look-around-the-pump",
+      "label": "Look around the pump",
+      "targetSrcData": "./scenes/pump.json",
+      "targetHotspotsData": "./scenes/pump-hotspots.json",
+      "x": 0.222,
+      "y": 0.455,
+      "visible": {
+        "share": [
+          22,
+          100
+        ]
+      }
+    }
+  ]
+}

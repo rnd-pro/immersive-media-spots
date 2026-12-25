@@ -1,0 +1,11 @@
+{
+  "imsType": "model",
+  "autoplay": false,
+  "fov": 40,
+  "bgColor": "#1a1b1b",
+  "envMapUrl": "https://rnd-pro.com/idn/393a2c60-052b-4d0b-7eed-5508cad4c800/2048",
+  "envMapIntensity": 1.5,
+  "srcList": [
+    "./media/bearing.glb"
+  ]
+}

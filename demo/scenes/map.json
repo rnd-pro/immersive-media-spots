@@ -1,0 +1,27 @@
+{
+  "imsType": "map",
+  "center": [
+    -21.943,
+    -49.821
+  ],
+  "zoom": 3,
+  "minZoom": 2,
+  "maxZoom": 3,
+  "tileUrl": "./media/map/{z}/{x}/{y}.webp",
+  "markers": [
+    {
+      "lat": -18.932,
+      "lng": -60.75,
+      "label": "P-102 vibrates",
+      "targetSrcData": "./scenes/pump.json",
+      "targetHotspotsData": "./scenes/pump-hotspots.json"
+    },
+    {
+      "lat": -34.902,
+      "lng": -41.304,
+      "label": "Pump hall",
+      "targetSrcData": "./scenes/hall.json",
+      "targetHotspotsData": "./scenes/hall-hotspots.json"
+    }
+  ]
+}

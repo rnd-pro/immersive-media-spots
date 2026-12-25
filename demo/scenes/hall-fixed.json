@@ -1,0 +1,10 @@
+{
+  "imsType": "pano",
+  "startPosition": 3.9,
+  "fov": 74,
+  "urlTemplate": "https://rnd-pro.com/idn/{UID}/{VARIANT}",
+  "maxVariantName": "original",
+  "cdnIdList": [
+    "729fe54e-35b1-4d8d-a84d-48cecf22ad00"
+  ]
+}

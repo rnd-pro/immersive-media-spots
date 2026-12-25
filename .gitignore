@@ -30,3 +30,10 @@ cit/CIT_API_KEY
 ## Runtime
 secrets/
 .env
+
+## Demo
+demo/station/cache/
+demo/station/__pycache__/
+# On the image CDN, see demo/station/cdn.js
+demo/media/**/*.webp
+!demo/media/map/**
