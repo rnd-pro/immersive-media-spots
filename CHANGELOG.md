@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `ims-viewer`: the navigation graph opens in full on any screen. The wheel or a pinch zooms it, and dragging moves it
 
+### Fixed
+- `ims-video`: captions stay above the toolbar in small players, also with several lines and when they load late. Positions set in the captions file are kept
+
 ## [1.5.0] - 2026-12-26
 
 ### Added

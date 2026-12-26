@@ -15,6 +15,9 @@ import { getPictureRect } from '../../lib/fitPicture.js';
 //   CAP_OFF: 'captions_off',
 // };
 
+/** Between the captions and the toolbar, in pixels */
+const CAPTIONS_GAP = 8;
+
 const MEDIA_CHILD_ATTRIBUTES = {
   source: [
     'src',
@@ -151,6 +154,41 @@ export class ImsVideo extends ImsBaseClass {
     }
   }
 
+  /**
+   * Keeps the captions above the toolbar for any size of the text and number of lines
+   *
+   * @param {TextTrack} [track]
+   */
+  #liftCaptions(track = this.#video.textTracks[0]) {
+    let toolbar = this.ref.toolbar;
+    let space = toolbar.offsetHeight && toolbar.offsetHeight + parseFloat(getComputedStyle(toolbar).bottom) + CAPTIONS_GAP;
+    let height = this.#video.clientHeight;
+    if (!('lineAlign' in VTTCue.prototype)) {
+      // Chrome cannot place a caption by its bottom edge, so styles.js reserves the space.
+      // It lowers each line by 6% of that space: 1.2 is enough for three lines
+      this.style.setProperty('--captions-space', `${space * 1.2}px`);
+      return;
+    }
+    if (!height) {
+      return;
+    }
+    // Firefox mixes up `center` and `end`
+    let bottomEdge = /** @type {LineAlignSetting} */ (CSS.supports('-moz-appearance', 'none') ? 'center' : 'end');
+    for (let cue of /** @type {Iterable<VTTCue>} */ (track?.cues || [])) {
+      // Other lines are set by the author of the captions
+      if (cue.line === 'auto' || cue.lineAlign === bottomEdge) {
+        cue.snapToLines = false;
+        cue.lineAlign = bottomEdge;
+        cue.line = 100 * (1 - space / height);
+      }
+    }
+  }
+
+  onResize() {
+    super.onResize();
+    this.#liftCaptions();
+  }
+
   #castAttributes() {
     if (this.hasAttribute('loop')) {
       this.#video.loop = true;
@@ -238,10 +276,12 @@ export class ImsVideo extends ImsBaseClass {
     this.#video.addEventListener('loadedmetadata', (e) => {
       this.$.currentTime = formatTime(this.#video.currentTime);
       this.$.totalTime = formatTime(this.#video.duration);
-      if (!this.#video?.textTracks?.[0]?.cues) return;
-      Array.from(this.#video.textTracks[0].cues).forEach((cue) => {
-        // @ts-ignore
-        cue.line = -3;
+    });
+
+    // Captions arrive at any time, HLS ones even during playback
+    this.#video.textTracks.addEventListener('addtrack', ({ track }) => {
+      track.addEventListener('cuechange', () => {
+        this.#liftCaptions(track);
       });
     });
 

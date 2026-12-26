@@ -27,6 +27,14 @@ export const styles = css`
     height: 100%;
     margin: 0;
     padding: 0;
+
+    /* The space of the toolbar, captions stay out of it. Chrome lets them hang over the edge a little */
+    &::-webkit-media-text-track-container {
+      box-sizing: border-box !important;
+      border-bottom: var(--captions-space, 0px) solid transparent !important;
+      overflow: clip !important;
+      overflow-clip-margin: var(--captions-space, 0px) !important;
+    }
   }
 
   .progress {

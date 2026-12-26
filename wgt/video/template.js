@@ -17,6 +17,6 @@ export const template = html`
   ${{onclick: 'progressClicked'}}>
   <div class="bar" ${{'style.width': 'progressCssWidth'}}></div>
 </div>
-<ims-video-toolbar></ims-video-toolbar>
+<ims-video-toolbar ref="toolbar"></ims-video-toolbar>
 <slot></slot>
 `;
