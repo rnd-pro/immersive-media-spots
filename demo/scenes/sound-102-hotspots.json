@@ -33,8 +33,8 @@
       "label": "Compare with P-101",
       "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/sound-101.json",
       "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/sound-101-hotspots.json",
-      "x": 0.91,
-      "y": 0.11,
+      "x": 0.715,
+      "y": 0.103,
       "visible": {
         "time": [
           1,
