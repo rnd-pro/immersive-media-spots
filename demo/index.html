@@ -13,10 +13,9 @@
       background: #1a1b1b;
     }
 
-    /* The shape of the pictures, so they fill the viewer */
+    /* The shape of the pictures, so they fill the viewer. It fits into a low window too */
     ims-viewer {
-      width: 100%;
-      max-width: 1000px;
+      width: min(100%, 1000px, 120dvh);
       aspect-ratio: 1.2;
     }
   </style>
