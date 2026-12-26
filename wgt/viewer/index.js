@@ -4,6 +4,7 @@ import { shadowCss } from './styles.js';
 import { loadSourceData } from '../../lib/loadSourceData.js';
 import { ResizeController } from '../../lib/ResizeController.js';
 import { imsCtxName } from '../../lib/imsCtxName.js';
+import { NavGraph } from './NavGraph.js';
 import '../../lib/globalDataCtx.js';
 import '../hotspots/index.js';
 
@@ -17,9 +18,13 @@ export class ImsViewer extends ImsBaseClass {
   init$ = {
     urlTpl: 'https://cdn.jsdelivr.net/npm/immersive-media-spots@{{version}}/{{imsType}}/+esm',
     hasHistory: false,
+    hasLinks: false,
+    isGraphOpen: false,
+    navGraph: new NavGraph(),
     fullscreen: false,
     onBack: () => this.goBack(),
     onHome: () => this.goHome(),
+    toggleGraph: () => this.toggleGraph(),
     onFs: () => {
       this.$[imsCtxName + '/fullscreen'] = !this.$[imsCtxName + '/fullscreen'];
     },
@@ -47,7 +52,13 @@ export class ImsViewer extends ImsBaseClass {
     ResizeController.add(this, () => this.onResize());
     this.sub('srcData', async (srcDataUrl) => {
       if (!srcDataUrl) return;
+      this.$.isGraphOpen = false;
       await this.#loadWidget(srcDataUrl, this.$.hotspots);
+    });
+    this.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.$.isGraphOpen = false;
+      }
     });
   }
 
@@ -60,6 +71,7 @@ export class ImsViewer extends ImsBaseClass {
    */
   async #loadWidget(srcDataUrl, hotspotsUrl) {
     let loadId = ++this.#loadId;
+    let node = this.$.navGraph.open(srcDataUrl, hotspotsUrl);
     let oldWidget = this.querySelector(':scope > *');
     if (oldWidget) {
       await this.#fadeOut(oldWidget);
@@ -78,7 +90,10 @@ export class ImsViewer extends ImsBaseClass {
         .replaceAll('{{imsType}}', srcData.imsType);
       await import(urlStr);
       if (loadId !== this.#loadId) return;
-      this.#showWidget(srcData, hotspotsUrl, !!oldWidget);
+      node.imsType = srcData.imsType;
+      node.isVisited = true;
+      this.#addLinks(node, srcData.markers);
+      this.#showWidget(srcData, node, !!oldWidget);
     } catch (error) {
       if (loadId !== this.#loadId) return;
       this.onError(error);
@@ -87,11 +102,21 @@ export class ImsViewer extends ImsBaseClass {
   }
 
   /**
+   * @param {import('./NavGraph.js').NavGraphNode} node
+   * @param {(HotspotSpot | ImsMapMarker)[]} links
+   */
+  #addLinks(node, links) {
+    this.$.navGraph.addLinks(node, links);
+    this.$.hasLinks ||= node.links.size > 0;
+    this.notify('navGraph');
+  }
+
+  /**
    * @param {any} srcData
-   * @param {string} hotspotsUrl
+   * @param {import('./NavGraph.js').NavGraphNode} node
    * @param {boolean} fadeIn
    */
-  #showWidget(srcData, hotspotsUrl, fadeIn) {
+  #showWidget(srcData, node, fadeIn) {
     let imsTypeEl = document.createElement(`ims-${srcData.imsType}`);
     let elAttributes = [...this.attributes];
     let castAttr = elAttributes.find(attr => attr.name === 'cast-next');
@@ -113,10 +138,11 @@ export class ImsViewer extends ImsBaseClass {
     }
     this.appendChild(imsTypeEl);
 
-    if (hotspotsUrl) {
-      let hotEl = document.createElement('ims-hotspots');
-      hotEl.setAttribute('src-data', hotspotsUrl);
+    if (node.hotspots) {
+      let hotEl = /** @type {import('../hotspots/index.js').ImsHotspots} */ (document.createElement('ims-hotspots'));
+      hotEl.setAttribute('src-data', node.hotspots);
       imsTypeEl.appendChild(hotEl);
+      hotEl.sub('spots', (spots) => this.#addLinks(node, spots));
     }
 
     if (fadeIn) {
@@ -153,6 +179,10 @@ export class ImsViewer extends ImsBaseClass {
     this.$.hasHistory = false;
     this.$.hotspots = first.hotspots;
     this.$.srcData = first.srcData;
+  }
+
+  toggleGraph() {
+    this.$.isGraphOpen = !this.$.isGraphOpen;
   }
 
   destroyCallback() {

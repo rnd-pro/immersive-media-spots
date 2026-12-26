@@ -13,6 +13,7 @@ const FULL_AREA = {
 export class ImsHotspots extends Symbiote {
 
   init$ = {
+    /** The viewer collects links from it */
     spots: [],
   };
 
@@ -36,6 +37,7 @@ export class ImsHotspots extends Symbiote {
         let data = await loadSourceData(url);
         if (!this.isConnected || url !== this.$['srcData']) return;
         this.#spotDefs = data.spots || [];
+        this.$.spots = this.#spotDefs;
         this.#render();
         this.#startStateLoop();
       } catch (error) {

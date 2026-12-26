@@ -43,7 +43,7 @@ test.describe('ims-viewer', () => {
     await expect(backBtn).toBeVisible({ timeout: 5000 });
 
     await backBtn.click();
-    await expect(toolbar).toHaveAttribute('hidden', '', { timeout: 5000 });
+    await expect(backBtn).toBeHidden({ timeout: 5000 });
   });
 
   test('fullscreen applies to viewer, not inner widget', async ({ page }) => {

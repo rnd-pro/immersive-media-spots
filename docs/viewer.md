@@ -64,6 +64,18 @@ spinner.json ──hotspot──▶ pano.json ──hotspot──▶ gallery.jso
                                           ← back ◀─────┘
 ```
 
+### Navigation graph
+
+The toolbar also has a button that opens the navigation graph: an overlay with the IMS objects of the story and the links between them. It appears as soon as the story has a link to another IMS object.
+
+- Every newly opened object adds its hotspots, and the markers of `ims-map`, that have `targetSrcData`.
+- Each object is listed once, with the label of the first link to it and its IMS type. The start object gets a label when another object links to it.
+- A filled dot marks a visited object. The frame and the colored lines mark the current object and its links.
+- A click on an object opens it like a hotspot does, so the back button returns to the previous one.
+- A click beside the objects, the Esc key or the same button closes the graph.
+
+A hotspot does not contain the type of its target. The viewer reads it from the target config when the graph is opened.
+
 ## Attribute Forwarding (`cast-next`)
 
 ```html
@@ -88,7 +100,7 @@ ims-viewer {
 }
 ```
 
-Back button uses `--ims-hotspot-bg` and `--ims-hotspot-bg-hover` tokens.
+The navigation graph uses the `--ims-hotspot-*` tokens (see [hotspots.md](./hotspots.md)) and `--ims-accent`.
 
 ## Public API
 
@@ -96,6 +108,7 @@ Back button uses `--ims-hotspot-bg` and `--ims-hotspot-bg-hover` tokens.
 |---|---|
 | `goBack()` | Navigate to the previous view in the history stack |
 | `goHome()` | Navigate to the initial (first) view, clearing all history |
+| `toggleGraph()` | Open or close the navigation graph |
 
 ## Events
 

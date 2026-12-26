@@ -3,9 +3,18 @@ export { ImsButton } from '../../lib/ims-button.js';
 
 export class ImsViewerToolbar extends Symbiote {
 
+  init$ = {
+    graphIcon: 'graph',
+  };
+
   initCallback() {
-    this.sub('^hasHistory', (val) => {
-      this.hidden = !val;
+    let update = () => {
+      this.hidden = !this.$['^hasHistory'] && !this.$['^hasLinks'];
+    };
+    this.sub('^hasHistory', update);
+    this.sub('^hasLinks', update);
+    this.sub('^isGraphOpen', (isOpen) => {
+      this.$.graphIcon = isOpen ? 'close' : 'graph';
     });
   }
 }
@@ -16,7 +25,8 @@ ims-viewer-toolbar {
   display: inline-flex;
   gap: var(--ims-toolbar-gap, 5px);
   padding: var(--ims-toolbar-padding, 5px);
-  z-index: 10000;
+  /* Over the navigation graph */
+  z-index: 10001;
   top: var(--ims-viewer-toolbar-top, 10px);
   left: var(--ims-viewer-toolbar-left, 10px);
   transition: var(--ims-transition, 0.5s);
@@ -24,6 +34,12 @@ ims-viewer-toolbar {
   color: var(--color-fg, #fff);
   backdrop-filter: blur(4px);
   border-radius: var(--ims-toolbar-radius, 22px);
+  /* Over the graph the toolbar has its colors in every theme */
+  &:has(+ ims-viewer-graph:not([hidden])) {
+    --color-fg: var(--ims-hotspot-color, #fff);
+    --ui-bg: color-mix(in srgb, currentColor 15%, transparent);
+    --ui-bg-hover: color-mix(in srgb, currentColor 30%, transparent);
+  }
   &[hidden] {
     opacity: 0;
     visibility: hidden;
@@ -33,8 +49,9 @@ ims-viewer-toolbar {
 `;
 
 ImsViewerToolbar.template = html`
-<ims-button ${{onclick: '^onBack'}} icon="arrow_left"></ims-button>
-<ims-button ${{onclick: '^onHome'}} icon="home"></ims-button>
+<ims-button ${{onclick: '^onBack', '@hidden': '!^hasHistory'}} icon="arrow_left"></ims-button>
+<ims-button ${{onclick: '^onHome', '@hidden': '!^hasHistory'}} icon="home"></ims-button>
+<ims-button ${{onclick: '^toggleGraph', '@icon': 'graphIcon', '@hidden': '!^hasLinks'}}></ims-button>
 `;
 
 ImsViewerToolbar.reg('ims-viewer-toolbar');
