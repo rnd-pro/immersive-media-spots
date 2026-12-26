@@ -5,6 +5,7 @@ import { template } from './template.js';
 import { styles } from './styles.js';
 import { imsCtxName } from '../../lib/imsCtxName.js';
 import { projectPoint } from '../../lib/projectPoint.js';
+import { castRay } from '../../lib/castRay.js';
 
 export class ImsPano extends ImsBaseClass {
 
@@ -182,6 +183,22 @@ export class ImsPano extends ImsBaseClass {
    */
   getAnchorPosition({ yaw, pitch }) {
     return this.#camera ? projectPoint(this.#camera, this.#getPoint(yaw, pitch)) : null;
+  }
+
+  /**
+   * @param {{ x: number, y: number }} place - shares of the picture size
+   * @returns {HotspotPanoAnchor | null}
+   */
+  getAnchor(place) {
+    if (!this.#camera) {
+      return null;
+    }
+    let { x, y, z } = castRay(this.#camera, place).ray.direction;
+    let getDegrees = (/** @type {number} */ angle) => Number(THREE.MathUtils.radToDeg(angle).toFixed(2));
+    return {
+      yaw: getDegrees(Math.atan2(z, x)),
+      pitch: getDegrees(Math.asin(y)),
+    };
   }
 
   /**

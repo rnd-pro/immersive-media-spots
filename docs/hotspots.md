@@ -56,7 +56,7 @@ Or managed automatically by `ims-viewer`:
 | `label` | `string` | Display text |
 | `x` | `number` | Normalized x position (0…1) |
 | `y` | `number` | Normalized y position (0…1) |
-| `anchor` | `object` | Object in a panorama or on a 3D model that the spot stays on (see below) |
+| `anchor` | `object` | Object in a panorama, on a 3D model or on a map that the spot stays on (see below) |
 | `color` | `string` | Override mark dot color (any CSS color value) |
 | `targetSrcData` | `string` | Navigate to another IMS widget (viewer handles this) |
 | `targetHotspotsData` | `string` | Hotspot config for the target widget |
@@ -85,7 +85,7 @@ Every widget exposes a `hotspotState` getter returning a keyed state object. The
 
 ## Anchors
 
-In `ims-pano` and `ims-model` a spot can be attached to an object with `anchor`. The widget calculates the position, so the spot follows its object when the visitor turns, tilts or zooms the view, in any window shape. Anchored spots do not need `x`, `y` and `keyframes`.
+In `ims-pano`, `ims-model` and `ims-map` a spot can be attached to an object with `anchor`. The widget calculates the position, so the spot follows its object when the visitor turns, tilts, moves or zooms the view, in any window shape. Anchored spots do not need `x`, `y` and `keyframes`.
 
 **Panorama:** the direction of the object, in degrees.
 
@@ -104,7 +104,23 @@ The image center is at `yaw` 0 and `pitch` 0. For an object at the point `px`, `
 "anchor": { "point": [0.5, 0.4, 0.2], "normal": [0, 0, 1] }
 ```
 
+**Map:** the coordinates of the place.
+
+```json
+"anchor": { "lat": 50.45, "lng": 30.52 }
+```
+
 An anchored spot is also hidden when its object is outside of the view. Other parts of the model do not hide it, use `normal` or `visible` for that. `visible` rules work together with `anchor`.
+
+To get the anchor for a place that the visitor or an editor points at, call `getAnchor({ x, y })` of the widget with shares of the picture (0…1), or of the map size. It returns `null` when there is nothing to attach to, for example beside a 3D model:
+
+```js
+let box = widget.pictureRect || widget.getBoundingClientRect();
+let anchor = widget.getAnchor({
+  x: (event.clientX - box.x) / box.width,
+  y: (event.clientY - box.y) / box.height,
+});
+```
 
 ## Visibility Rules
 
@@ -169,7 +185,7 @@ get hotspotState() {
 }
 ```
 
-Two more members are optional:
+Three more members are optional:
 
 ```js
 /** Place of the picture on the page, a DOMRect. Without it, spots are placed relative to the widget */
@@ -180,6 +196,11 @@ get pictureRect() {
 /** Place of an anchored spot in shares of the picture (0…1), or null to hide the spot */
 getAnchorPosition(anchor) {
   return { x: 0.5, y: 0.5 };
+}
+
+/** The reverse: anchor for a place in shares of the picture, or null when there is nothing to attach to */
+getAnchor({ x, y }) {
+  return { myPoint: this.findPoint(x, y) };
 }
 ```
 

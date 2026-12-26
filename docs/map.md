@@ -74,6 +74,7 @@ When a marker has any action field (`url`, `targetSrcData`, `action`, `api`), cl
 |---|---|
 | `panTo(lat, lng)` | Pan the map to the given coordinates |
 | `setZoom(level)` | Set the zoom level |
+| `getAnchor({ x, y })` | Get the `anchor` of a [hotspot](./hotspots.md#anchors) at a place of the map, `x` and `y` are shares of its size (0…1) |
 
 ## Custom Tile Providers
 

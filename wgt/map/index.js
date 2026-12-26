@@ -67,6 +67,9 @@ export class ImsMap extends ImsBaseClass {
   /** @type {any} */
   #map = null;
 
+  /** Invisible markers at the places of anchored spots, Leaflet moves them also while the zoom is animated @type {Map<string, any>} */
+  #anchorMarkers = new Map();
+
   async init() {
     let sheet = await getLeafletSheet();
     if (!this.shadowRoot.adoptedStyleSheets.includes(sheet)) {
@@ -76,6 +79,7 @@ export class ImsMap extends ImsBaseClass {
       ];
     }
     this.#map?.remove();
+    this.#anchorMarkers.clear();
 
     let container = this.ref.mapContainer;
     let center = this.srcData.center || [0, 0];
@@ -176,6 +180,57 @@ export class ImsMap extends ImsBaseClass {
     this.#map?.invalidateSize();
   }
 
+  /** @param {HotspotMapAnchor} anchor */
+  #getAnchorMarker({ lat, lng }) {
+    let key = `${lat} ${lng}`;
+    let marker = this.#anchorMarkers.get(key);
+    if (!marker) {
+      marker = new Marker([lat, lng], {
+        icon: new DivIcon({
+          className: '',
+          iconSize: [0, 0],
+        }),
+        interactive: false,
+        keyboard: false,
+      }).addTo(this.#map);
+      this.#anchorMarkers.set(key, marker);
+    }
+    return marker;
+  }
+
+  /**
+   * @param {HotspotMapAnchor} anchor
+   * @returns {{ x: number, y: number } | null}
+   */
+  getAnchorPosition(anchor) {
+    if (!this.#map) {
+      return null;
+    }
+    let box = this.ref.mapContainer.getBoundingClientRect();
+    let point = this.#getAnchorMarker(anchor).getElement().getBoundingClientRect();
+    let place = {
+      x: (point.x - box.x) / box.width,
+      y: (point.y - box.y) / box.height,
+    };
+    return Object.values(place).every((value) => value >= 0 && value <= 1) ? place : null;
+  }
+
+  /**
+   * @param {{ x: number, y: number }} place - shares of the map size
+   * @returns {HotspotMapAnchor | null}
+   */
+  getAnchor({ x, y }) {
+    if (!this.#map) {
+      return null;
+    }
+    let box = this.ref.mapContainer.getBoundingClientRect();
+    let { lat, lng } = this.#map.containerPointToLatLng([x * box.width, y * box.height]);
+    return {
+      lat: Number(lat.toFixed(6)),
+      lng: Number(lng.toFixed(6)),
+    };
+  }
+
   /**
    * @param {number} lat
    * @param {number} lng
@@ -201,6 +256,7 @@ export class ImsMap extends ImsBaseClass {
     super.destroyCallback();
     this.#map?.remove();
     this.#map = null;
+    this.#anchorMarkers.clear();
   }
 }
 

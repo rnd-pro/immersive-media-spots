@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { template } from './template.js';
 import { styles } from './styles.js';
 import { projectPoint } from '../../lib/projectPoint.js';
+import { castRay } from '../../lib/castRay.js';
 import './ims-model-toolbar.js';
 
 export class ImsModel extends ImsBaseClass {
@@ -245,6 +246,31 @@ export class ImsModel extends ImsBaseClass {
       }
     }
     return projectPoint(this.#camera, place);
+  }
+
+  /**
+   * @param {{ x: number, y: number }} place - shares of the picture size
+   * @returns {HotspotModelAnchor | null} null when there is no surface in this place
+   */
+  getAnchor(place) {
+    let raycaster = this.#model && castRay(this.#camera, place);
+    let hit = raycaster?.intersectObject(this.#model)[0];
+    if (!hit) {
+      return null;
+    }
+    let normal = hit.face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld));
+    // Both sides of a double-sided surface can be seen
+    if (normal.dot(raycaster.ray.direction) > 0) {
+      normal.negate();
+    }
+    normal.transformDirection(this.#model.matrixWorld.clone().invert());
+    let round = (/** @type {THREE.Vector3} */ { x, y, z }) => /** @type {[number, number, number]} */ ([x, y, z].map((value) => {
+      return Number(value.toPrecision(5));
+    }));
+    return {
+      point: round(this.#model.worldToLocal(hit.point.clone())),
+      normal: round(normal),
+    };
   }
 
   /** Reset camera to initial position */

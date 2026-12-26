@@ -59,12 +59,18 @@ interface HotspotModelAnchor {
   normal?: [number, number, number];
 }
 
+/** Place on the map */
+interface HotspotMapAnchor {
+  lat: number;
+  lng: number;
+}
+
 interface HotspotSpot {
   id: string;
   label: string;
   x?: number;
   y?: number;
-  anchor?: HotspotPanoAnchor | HotspotModelAnchor;
+  anchor?: HotspotPanoAnchor | HotspotModelAnchor | HotspotMapAnchor;
   color?: string;
   targetSrcData?: string;
   targetHotspotsData?: string;

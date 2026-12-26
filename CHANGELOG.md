@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `ims-map`: hotspots can be attached to a place with `anchor: { lat, lng }`. They follow it when the map is moved or zoomed
+- `getAnchor({ x, y })` in `ims-pano`, `ims-model` and `ims-map` returns the `anchor` for a place of the picture, for editors of hotspots
+
 ### Changed
 - `ims-viewer`: the navigation graph opens in full on any screen. The wheel or a pinch zooms it, and dragging moves it
 - No tap highlight on touch screens in all widgets

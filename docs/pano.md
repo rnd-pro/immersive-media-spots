@@ -50,6 +50,7 @@
 | `lookAt(lon, lat)` | Set camera direction (degrees) |
 | `setFov(deg)` | Set field of view (10–max) |
 | `toggleAutoRotate()` | Toggle auto-rotation |
+| `getAnchor({ x, y })` | Get the `anchor` of a [hotspot](./hotspots.md#anchors) at a place of the picture, `x` and `y` are shares of its size (0…1) |
 
 ## Events
 
