@@ -30,6 +30,9 @@ const BODY = [-1, AXIS + 0.6, 0];
 /** Below the service tag */
 const TAG = [0.06, AXIS - 0.3, 0.33];
 
+/** On the bearing housing, between the dry nipple and the service tag */
+const DRY_PLACE = [0.02, AXIS + 0.18, 0];
+
 /** In the middle of the gate */
 const GATE = [6.65, 1.5, 7.5];
 
@@ -224,10 +227,10 @@ let scenes = {
       createSpots(`Bearing, ${format(PEAK)}`, onSide(HOUSING, true), {
         scene: 'bearing',
       }),
-      createSpots('Other pumps', onSide(shift(HOUSING, 0.1, -1), true), {
+      createSpots('Other pumps', onSide(shift(BODY, 0.2, -1), true), {
         scene: 'hall-hot',
       }),
-      createSpots('Look around the pump', onSide([-0.85, AXIS + 0.1, 0.3], false), {
+      createSpots('Look around the pump', onSide([-0.5, AXIS, 0.3], false), {
         scene: 'pump',
       }),
     ];
@@ -269,18 +272,21 @@ let scenes = {
   journal: () => {
     let last = views.PHOTOS.length - 1;
     return views.PHOTOS.map(({ doneCount }, i) => {
+      let camera = views.createPhotoCamera(i);
+      let image = {
+        image: i,
+      };
+      if (i === last) {
+        // The toolbar of a small viewer covers the December row
+        return createSpots('No grease in December', onPicture(camera, DRY_PLACE, image), {
+          scene: 'bearing',
+        });
+      }
       // To the right of the first checkbox without a tick
       let row = new THREE.Vector3(0.24, -0.18 - doneCount * 0.06, 0.01);
-      let place = onPicture(views.createPhotoCamera(i), createTag(doneCount).localToWorld(row).toArray(), {
-        image: i,
+      return createSpots('Next photo', onPicture(camera, createTag(doneCount).localToWorld(row).toArray(), image), {
+        action: 'next',
       });
-      return i === last
-        ? createSpots('No grease in December', place, {
-          scene: 'bearing',
-        })
-        : createSpots('Next photo', place, {
-          action: 'next',
-        });
     }).flat();
   },
 

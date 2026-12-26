@@ -36,8 +36,8 @@
       "label": "No grease in December",
       "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing.json",
       "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing-hotspots.json",
-      "x": 0.75,
-      "y": 0.818,
+      "x": 0.51,
+      "y": 0.25,
       "visible": {
         "image": 3
       }

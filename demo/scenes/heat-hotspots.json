@@ -20,12 +20,12 @@
       "label": "Other pumps",
       "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-hot.json",
       "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/hall-hot-hotspots.json",
-      "x": 0.88,
-      "y": 0.27,
+      "x": 0.749,
+      "y": 0.231,
       "visible": {
         "share": [
           0,
-          88
+          75
         ]
       }
     },
@@ -34,11 +34,11 @@
       "label": "Look around the pump",
       "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/pump.json",
       "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/pump-hotspots.json",
-      "x": 0.222,
-      "y": 0.455,
+      "x": 0.283,
+      "y": 0.497,
       "visible": {
         "share": [
-          22,
+          28,
           100
         ]
       }
