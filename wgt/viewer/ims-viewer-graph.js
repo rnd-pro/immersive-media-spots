@@ -1,5 +1,6 @@
 import Symbiote, { html, css } from '@symbiotejs/symbiote';
 import { loadSourceData } from '../../lib/loadSourceData.js';
+import { PanZoom } from './PanZoom.js';
 
 /** How far a line between two objects of one column goes to the side, in pixels */
 const LOOP_SIZE = 30;
@@ -30,6 +31,9 @@ export class ImsViewerGraph extends Symbiote {
   /** Objects whose type is loaded or on the way @type {Set<import('./NavGraph.js').NavGraphNode>} */
   #requested = new Set();
 
+  /** @type {PanZoom} */
+  #panZoom;
+
   /** @returns {import('./NavGraph.js').NavGraph} */
   get #graph() {
     return this.$['^navGraph'];
@@ -40,15 +44,18 @@ export class ImsViewerGraph extends Symbiote {
   }
 
   initCallback() {
+    this.#panZoom = new PanZoom(this, this.ref.content);
     this.sub('^isGraphOpen', (isOpen) => {
       this.hidden = !isOpen;
       this.#update();
       if (isOpen) {
-        this.#scrollToCurrent();
+        this.#panZoom.fit();
       }
     });
     this.sub('^navGraph', () => this.#update());
     this.addEventListener('click', (e) => {
+      // A press of a key is a click without a pointer
+      if (this.#panZoom.isDragged && e.detail) return;
       let button = /** @type {HTMLElement} */ (e.target).closest('button');
       let node = this.#graph.nodes[this.#buttons.indexOf(button)];
       this.$['^isGraphOpen'] = false;
@@ -115,15 +122,8 @@ export class ImsViewerGraph extends Symbiote {
     }
   }
 
-  #scrollToCurrent() {
-    let button = this.querySelector('button[aria-current]');
-    if (!button) return;
-    let view = this.getBoundingClientRect();
-    let place = button.getBoundingClientRect();
-    this.scrollBy(
-      place.x + place.width / 2 - view.x - view.width / 2,
-      place.y + place.height / 2 - view.y - view.height / 2,
-    );
+  destroyCallback() {
+    this.#panZoom.destroy();
   }
 }
 
@@ -133,12 +133,12 @@ ims-viewer-graph {
   position: absolute;
   inset: 0;
   z-index: 10000;
-  display: grid;
   box-sizing: border-box;
-  padding: 20px;
+  padding: 12px;
   padding-top: calc(var(--ims-viewer-toolbar-top, 10px) + var(--toolbar-height) + 10px);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
   background-color: var(--ims-hotspot-bg-hover, rgba(0, 0, 0, .8));
   backdrop-filter: blur(10px);
   color: var(--ims-hotspot-color, #fff);
@@ -151,8 +151,11 @@ ims-viewer-graph {
   }
 
   > div {
-    position: relative;
-    margin: auto;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    transform-origin: 0 0;
   }
 
   svg {
@@ -234,7 +237,7 @@ ims-viewer-graph {
 `;
 
 ImsViewerGraph.template = html`
-<div>
+<div ref="content">
   <svg xmlns="http://www.w3.org/2000/svg">
     <path ${{'@d': 'lines'}} />
     <path ${{'@d': 'currentLines'}} />

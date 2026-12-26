@@ -72,6 +72,7 @@ The toolbar also has a button that opens the navigation graph: an overlay with t
 - Each object is listed once, with the label of the first link to it and its IMS type. The start object gets a label when another object links to it.
 - A filled dot marks a visited object. The frame and the colored lines mark the current object and its links.
 - A click on an object opens it like a hotspot does, so the back button returns to the previous one.
+- The graph opens in full. The wheel or a pinch zooms it, and dragging moves it.
 - A click beside the objects, the Esc key or the same button closes the graph.
 
 A hotspot does not contain the type of its target. The viewer reads it from the target config when the graph is opened.
