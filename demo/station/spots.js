@@ -22,7 +22,7 @@ const HOUSING = [0.02, AXIS + 0.48, 0];
 const MOTOR = [1.45, AXIS + 0.75, 0];
 
 /** The water pipe over the pump */
-const PIPE = [-0.85, AXIS + 1.28, 0.3];
+const PIPE = [-0.85, AXIS + 1.14, 0.3];
 
 /** On top of the pump body */
 const BODY = [-1, AXIS + 0.6, 0];
@@ -102,7 +102,7 @@ let onBothSides = ([x, y, z]) => [1, -1].flatMap((side) => onBearing([side * x, 
 function createSoundSpots(index, label, scene, neighbor) {
   let camera = views.createSoundCamera(index);
   let { pump } = views.SOUND_PLACES[index];
-  let place = shift(HOUSING, 0, pump);
+  let place = shift(DRY_PLACE, 0, pump);
   let after = {
     time: [1, SOUND_LENGTH + 1],
   };
@@ -177,12 +177,16 @@ let scenes = {
     }),
   ],
 
-  // The heights keep the labels apart in every frame, also on a phone
+  // The heights keep the labels readable in every frame, also on a phone
   pump: () => [
-    createSpots('Listen to the bearing', onPump(createTaggedPump(), shift(HOUSING, -0.15)), {
+    createSpots('Listen to the bearing', onPump(createTaggedPump(), DRY_PLACE, {
+      depth: 0.6,
+    }), {
       scene: 'sound-102',
     }),
-    createSpots('Check the heat', onPump(createTaggedPump(), [1.7, AXIS + 0.88, 0]), {
+    createSpots('Check the heat', onPump(createTaggedPump(), MOTOR, {
+      depth: 0.5,
+    }), {
       scene: 'heat',
     }),
     createSpots('Service tag', onPump(createTaggedPump(), TAG, {
@@ -207,8 +211,8 @@ let scenes = {
   'sound-101': () => createSoundSpots(0, 'Even sound', undefined, {
     label: 'Compare with P-102',
     pump: 1,
-    // Below the Back and Home buttons of a small viewer
-    up: -1.05,
+    // Between the toolbar of a small viewer and the label of P-101
+    up: -0.8,
     scene: 'sound-102',
   }),
 

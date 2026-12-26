@@ -5,8 +5,8 @@
       "id": "listen",
       "label": "Listen",
       "action": "play",
-      "x": 0.46,
-      "y": 0.225,
+      "x": 0.461,
+      "y": 0.414,
       "visible": {
         "time": [
           0,
@@ -18,8 +18,8 @@
       "id": "p-102-runs-quietly",
       "label": "P-102 runs quietly",
       "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/map-fixed.json",
-      "x": 0.46,
-      "y": 0.225,
+      "x": 0.461,
+      "y": 0.414,
       "visible": {
         "time": [
           1,

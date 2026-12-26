@@ -5,8 +5,8 @@
       "id": "listen",
       "label": "Listen",
       "action": "play",
-      "x": 0.46,
-      "y": 0.225,
+      "x": 0.461,
+      "y": 0.414,
       "visible": {
         "time": [
           0,
@@ -19,8 +19,8 @@
       "label": "Grinding",
       "targetSrcData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing.json",
       "targetHotspotsData": "https://rnd-pro.github.io/immersive-media-spots/demo/scenes/bearing-hotspots.json",
-      "x": 0.46,
-      "y": 0.225,
+      "x": 0.461,
+      "y": 0.414,
       "visible": {
         "time": [
           1,
