@@ -1,6 +1,6 @@
 {
   "name": "immersive-media-spots",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Immersive Media Spots",
   "type": "module",
   "main": "./lib/ImsBaseClass.js",
