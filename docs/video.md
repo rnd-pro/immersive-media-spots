@@ -47,7 +47,7 @@ Video player with HLS support, captions, and custom controls. It also shows YouT
 | `sources` | `object[]` | — | Video source descriptors (`{ src, type, media }`) |
 | `hlsSrc` | `string` | — | HLS stream URL |
 | `hlsSubtitles` | `boolean` | `false` | Enable HLS subtitles |
-| `tracks` | `object[]` | — | Text track descriptors (`{ src, kind, srclang, label, default }`) |
+| `tracks` | `object[]` | — | Text track descriptors (`{ src, kind, srclang, label, default }`). With `hlsSrc` they are shown instead of the subtitles in the stream |
 | `coverUrl` | `string` | — | Poster image URL |
 | `showCover` | `boolean` | `true` | Show the poster image before playback |
 | `hideUi` | `boolean` | `false` | Hide custom controls |

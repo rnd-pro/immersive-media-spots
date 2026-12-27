@@ -76,6 +76,21 @@ test.describe('hls.js', () => {
     await expect.poll(() => log.requests).toEqual(['hls.mjs', 'stream.m3u8']);
   });
 
+  test('plays the stream together with the files of subtitles', async ({ page }) => {
+    let src = `data:text/vtt,${encodeURIComponent('WEBVTT\n\n00:00.000 --> 00:02.000\nHello')}`;
+    let log = await openVideo(page, {
+      ...HLS,
+      tracks: [{ src, kind: 'subtitles', srclang: 'en' }],
+    });
+    await expect.poll(() => log.requests).toEqual(['hls.mjs', 'stream.m3u8']);
+    let getCues = () => page.evaluate(() => {
+      let [track] = document.querySelector('ims-video').shadowRoot.querySelector('video').textTracks;
+      return [...track?.cues || []].map((/** @type {any} */ cue) => cue.text);
+    });
+    await expect.poll(getCues).toEqual(['Hello']);
+    expect(await page.evaluate(() => /** @type {any} */ (document.querySelector('ims-video')).$.noSubtitles)).toBe(false);
+  });
+
   test('is ignored when the widget is removed before it loads', async ({ page }) => {
     await delayLibrary(page);
     let log = await openVideo(page, HLS);

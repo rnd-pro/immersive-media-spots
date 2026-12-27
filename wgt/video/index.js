@@ -19,6 +19,13 @@ import { getPictureRect } from '../../lib/fitPicture.js';
 /** Between the captions and the toolbar, in pixels */
 const CAPTIONS_GAP = 8;
 
+/** The files in `tracks` are shown instead of the subtitles in the stream */
+const HLS_WITHOUT_SUBTITLES = {
+  subtitleTrackController: undefined,
+  subtitleStreamController: undefined,
+  timelineController: undefined,
+};
+
 const MEDIA_CHILD_ATTRIBUTES = {
   source: [
     'src',
@@ -258,6 +265,8 @@ export class ImsVideo extends ImsBaseClass {
     }
     this.#video.poster = coverUrl;
     this.#video.autoplay = !!this.srcData.autoplay;
+    let tracks = this.srcData.tracks || [];
+    let trackElements = tracks.map((desc) => createMediaChild('track', desc));
     if (this.srcData.hlsSrc) {
       // A large library, loaded only for the videos that need it
       // @ts-expect-error
@@ -265,21 +274,24 @@ export class ImsVideo extends ImsBaseClass {
       if (initId !== this.#initId) {
         return;
       }
+      this.#video.replaceChildren(...trackElements);
       if (Hls.isSupported()) {
-        this.#hls = new Hls();
+        this.#hls = new Hls(tracks.length ? HLS_WITHOUT_SUBTITLES : {});
         this.#hls.loadSource(this.srcData.hlsSrc);
         this.#hls.attachMedia(this.#video);
       } else {
         // Browsers without Media Source Extensions, such as older iOS, play HLS natively
         this.#video.src = this.srcData.hlsSrc;
       }
-      this.$.noSubtitles = !this.srcData.hlsSubtitles;
+      this.$.noSubtitles = !this.srcData.hlsSubtitles && !tracks.length;
+      if (tracks.length) {
+        this.#initTracks();
+      }
     } else {
-      let tracks = this.srcData.tracks || [];
       this.$.noSubtitles = !tracks.length;
       this.#video.replaceChildren(
         ...this.srcData.sources.map((desc) => createMediaChild('source', desc)),
-        ...tracks.map((desc) => createMediaChild('track', desc)),
+        ...trackElements,
       );
       this.#video.load();
       this.#initTracks();
