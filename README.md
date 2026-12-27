@@ -25,7 +25,7 @@
 | **ims-diff** | Before/after image comparison with a draggable slider | [docs](./docs/diff.md) |
 | **ims-pano** | 360° panorama with inertia-based pan, zoom, and auto-rotation (Three.js) | [docs](./docs/pano.md) |
 | **ims-model** | 3D model viewer for GLTF/GLB with orbit controls and auto-rotation (Three.js) | [docs](./docs/model.md) |
-| **ims-video** | Video player with HLS adaptive streaming, subtitles, and quality switching | [docs](./docs/video.md) |
+| **ims-video** | Video player with HLS adaptive streaming, subtitles, quality switching, and YouTube videos | [docs](./docs/video.md) |
 | **ims-audio** | Audio player with real-time waveform visualization (Web Audio API) | [docs](./docs/audio.md) |
 | **ims-map** | Interactive map with markers | [docs](./docs/map.md) |
 | **ims-hotspots** | Interactive overlay spots with state-bound positioning and keyframe animation | [docs](./docs/hotspots.md) |

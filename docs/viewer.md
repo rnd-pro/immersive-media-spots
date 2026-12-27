@@ -64,6 +64,8 @@ spinner.json ──hotspot──▶ pano.json ──hotspot──▶ gallery.jso
                                           ← back ◀─────┘
 ```
 
+While a [YouTube video](./video.md#youtube-videos) is open, the toolbar is a bar above the player. Its last button returns to the cover. Opening the navigation graph closes the player too.
+
 ### Navigation graph
 
 The toolbar also has a button that opens the navigation graph: an overlay with the IMS objects of the story and the links between them. It appears as soon as the story has a link to another IMS object.

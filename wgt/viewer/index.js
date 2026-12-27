@@ -20,11 +20,14 @@ export class ImsViewer extends ImsBaseClass {
     hasHistory: false,
     hasLinks: false,
     isGraphOpen: false,
+    /** The player of a video service is shown, nothing may lie over it */
+    isPlayerOpen: false,
     navGraph: new NavGraph(),
     fullscreen: false,
     onBack: () => this.goBack(),
     onHome: () => this.goHome(),
     toggleGraph: () => this.toggleGraph(),
+    onClosePlayer: () => this.#closePlayer(),
     onFs: () => {
       this.$[imsCtxName + '/fullscreen'] = !this.$[imsCtxName + '/fullscreen'];
     },
@@ -55,11 +58,23 @@ export class ImsViewer extends ImsBaseClass {
       this.$.isGraphOpen = false;
       await this.#loadWidget(srcDataUrl, this.$.hotspots);
     });
+    this.sub('isGraphOpen', (isOpen) => {
+      if (isOpen) {
+        this.#closePlayer();
+      }
+    });
+    this.sub('isPlayerOpen', (isOpen) => {
+      this.toggleAttribute('player', isOpen);
+    });
     this.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         this.$.isGraphOpen = false;
       }
     });
+  }
+
+  #closePlayer() {
+    /** @type {any} */ (this.firstElementChild)?.closePlayer?.();
   }
 
   /** Only the last requested widget is shown */
@@ -72,6 +87,7 @@ export class ImsViewer extends ImsBaseClass {
   async #loadWidget(srcDataUrl, hotspotsUrl) {
     let loadId = ++this.#loadId;
     let node = this.$.navGraph.open(srcDataUrl, hotspotsUrl);
+    this.#closePlayer();
     let oldWidget = this.querySelector(':scope > *');
     if (oldWidget) {
       await this.#fadeOut(oldWidget);
@@ -136,6 +152,9 @@ export class ImsViewer extends ImsBaseClass {
     if (fadeIn) {
       imsTypeEl.setAttribute('fading-in', '');
     }
+    imsTypeEl.addEventListener('ims-player-toggle', (/** @type {CustomEvent<boolean>} */ e) => {
+      this.$.isPlayerOpen = e.detail;
+    });
     this.appendChild(imsTypeEl);
 
     if (node.hotspots) {

@@ -13,6 +13,9 @@ export class ImsViewerToolbar extends Symbiote {
     };
     this.sub('^hasHistory', update);
     this.sub('^hasLinks', update);
+    this.sub('^isPlayerOpen', (isOpen) => {
+      this.toggleAttribute('bar', isOpen);
+    });
     this.sub('^isGraphOpen', (isOpen) => {
       this.$.graphIcon = isOpen ? 'close' : 'graph';
     });
@@ -34,7 +37,8 @@ ims-viewer-toolbar {
   color: var(--color-fg, #fff);
   backdrop-filter: blur(4px);
   border-radius: var(--ims-toolbar-radius, 22px);
-  /* Over the graph the toolbar has its colors in every theme */
+  /* Over the graph and above a player the toolbar has its colors in every theme */
+  &[bar],
   &:has(+ ims-viewer-graph:not([hidden])) {
     --color-fg: var(--ims-hotspot-color, #fff);
     --ui-bg: color-mix(in srgb, currentColor 15%, transparent);
@@ -45,6 +49,21 @@ ims-viewer-toolbar {
     visibility: hidden;
     pointer-events: none;
   }
+  &[bar] {
+    position: static;
+    order: -1;
+    display: flex;
+    background-color: #141414;
+    border-radius: 0;
+    transition: none;
+
+    [icon="close"]:last-child {
+      margin-left: auto;
+    }
+    &[hidden] {
+      display: none;
+    }
+  }
 }
 `;
 
@@ -52,6 +71,7 @@ ImsViewerToolbar.template = html`
 <ims-button ${{onclick: '^onBack', '@hidden': '!^hasHistory'}} icon="arrow_left"></ims-button>
 <ims-button ${{onclick: '^onHome', '@hidden': '!^hasHistory'}} icon="home"></ims-button>
 <ims-button ${{onclick: '^toggleGraph', '@icon': 'graphIcon', '@hidden': '!^hasLinks'}}></ims-button>
+<ims-button ${{onclick: '^onClosePlayer', '@hidden': '!^isPlayerOpen'}} icon="close"></ims-button>
 `;
 
 ImsViewerToolbar.reg('ims-viewer-toolbar');

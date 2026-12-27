@@ -1,6 +1,6 @@
 # ims-video
 
-Video player with HLS support, captions, and custom controls.
+Video player with HLS support, captions, and custom controls. It also shows YouTube videos.
 
 ## Tag
 
@@ -43,6 +43,7 @@ Video player with HLS support, captions, and custom controls.
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `imsType` | `string` | `'video'` | Widget type identifier |
+| `youtubeId` | `string` | — | ID of a YouTube video, see [below](#youtube-videos) |
 | `sources` | `object[]` | — | Video source descriptors (`{ src, type, media }`) |
 | `hlsSrc` | `string` | — | HLS stream URL |
 | `hlsSubtitles` | `boolean` | `false` | Enable HLS subtitles |
@@ -52,6 +53,23 @@ Video player with HLS support, captions, and custom controls.
 | `hideUi` | `boolean` | `false` | Hide custom controls |
 | `autoplay` | `boolean` | `false` | Auto-play config |
 
+## YouTube videos
+
+```json
+{
+  "imsType": "video",
+  "youtubeId": "VIDEO_ID",
+  "coverUrl": "https://example.com/video/cover.jpg"
+}
+```
+
+- The cover with a play button is shown first. The page asks YouTube for the player only after a click, from `youtube-nocookie.com`. No script of YouTube runs on the page.
+- After the end of the video the cover comes back.
+- YouTube does not allow anything in front of its player. So the toolbar of the widget is not shown, and hotspots are placed on the cover and hidden while the player is open. In `ims-viewer` the toolbar becomes a bar above the player, with a button that returns to the cover.
+- Only `coverUrl`, `showCover`, `version` and `dispatchEvents` have an effect together with `youtubeId`. `play()`, `pause()`, `seek()` and `togglePlay()` control the player, `closePlayer()` returns to the cover.
+- YouTube needs a player of at least 200 x 200 pixels, and a page that sends its address: `Referrer-Policy: no-referrer` leads to an error in the player.
+- Some browsers, such as Safari, can ask for a second click in the player.
+
 ## Public API
 
 | Method | Description |
@@ -60,6 +78,7 @@ Video player with HLS support, captions, and custom controls.
 | `pause()` | Pause playback |
 | `seek(seconds)` | Seek to position in seconds |
 | `togglePlay()` | Toggle play/pause |
+| `closePlayer()` | Return from the player of YouTube to the cover |
 | `toggleCaptions()` | Toggle captions on/off |
 | `toggleSound()` | Toggle mute |
 | `setVolume(val)` | Set volume (0–100) |

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `ims-video` shows YouTube videos: `youtubeId` in the config. The cover with a play button comes first, and YouTube is asked for the player only after a click. The cover returns at the end of the video. Hotspots are placed on the cover
+- `ims-viewer`: while a YouTube video is open, the toolbar is a bar above the player with a button that returns to the cover
+
 ## [1.6.0] - 2026-12-26
 
 ### Added

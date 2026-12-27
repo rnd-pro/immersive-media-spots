@@ -37,6 +37,54 @@ export const styles = css`
     }
   }
 
+  .youtube {
+    position: absolute;
+    inset: 0;
+    background-color: #000;
+
+    .cover,
+    .player,
+    img,
+    iframe {
+      width: 100%;
+      height: 100%;
+    }
+
+    .cover {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      &:hover ims-button {
+        --tint: var(--ui-bg-hover, rgba(255, 255, 255, .3));
+      }
+    }
+
+    img {
+      position: absolute;
+      object-fit: contain;
+    }
+
+    iframe {
+      display: block;
+      border: none;
+    }
+
+    ims-button {
+      --ui-size: 78px;
+      --tint: var(--ui-bg, rgba(255, 255, 255, .1));
+      /* A button of a toolbar on its toolbar, it is visible on any picture and without it */
+      background: linear-gradient(var(--tint), var(--tint)), var(--ims-toolbar-bg, rgba(0, 0, 0, .45));
+      backdrop-filter: blur(4px);
+
+      svg {
+        width: 46px;
+        height: 46px;
+      }
+    }
+  }
+
   .progress {
     position: absolute;
     right: 0;

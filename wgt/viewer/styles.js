@@ -31,6 +31,17 @@ export const shadowCss = css`
   transition: opacity var(--ims-transition, .3s);
 }
 
+/* The toolbar is a bar above the player, so it does not lie over it */
+:host([player]) {
+  display: flex !important;
+  flex-direction: column;
+
+  ::slotted(*) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 ::slotted([fading-out]) {
   opacity: 0;
 }

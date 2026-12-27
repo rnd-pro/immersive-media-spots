@@ -7,6 +7,8 @@ export class ImsVideoData {
   hideUi = false;
   autoplay = false;
 
+  /** Shown by the player of YouTube, the options of other sources have no effect then */
+  youtubeId = '';
   hlsSrc = '';
   hlsSubtitles = false;
   sources = [];
