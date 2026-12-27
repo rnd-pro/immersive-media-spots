@@ -55,13 +55,13 @@ Every data JSON can include a `version` field that locks the widget import to an
 
 ```jsonc
 // product.json
-{ "imsType": "spinner", "version": "1.6.0", ... }
+{ "imsType": "spinner", "version": "1.7.1", ... }
 ```
 
-The viewer resolves the CDN URL as `immersive-media-spots@1.6.0/spinner/+esm`. You can also override the version via the HTML attribute:
+The viewer resolves the CDN URL as `immersive-media-spots@1.7.1/spinner/+esm`. You can also override the version via the HTML attribute:
 
 ```html
-<ims-viewer src-data="./product.json" version="1.6.0"></ims-viewer>
+<ims-viewer src-data="./product.json" version="1.7.1"></ims-viewer>
 ```
 
 If neither is set, `latest` is used. For production deployments, always pin the version in your data files.
@@ -94,6 +94,9 @@ Combine `ims-viewer` with `ims-hotspots` to create connected experiences:
 ```
 
 Hotspots link widgets together — click a spot on a 360° product to open a detail gallery, then jump to a panoramic interior, all with animated back navigation. [→ Hotspots docs](./docs/hotspots.md)
+
+- **Anchored hotspots** - attach a spot to an object in a panorama, on a 3D model or on a map, and it follows that object when the view moves ([docs](./docs/hotspots.md#anchors))
+- **Navigation graph** - a button in the viewer toolbar opens a zoomable map of the story: its objects and the links between them ([docs](./docs/viewer.md#navigation-graph))
 
 ## Common Features
 
