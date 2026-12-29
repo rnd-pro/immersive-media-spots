@@ -43,11 +43,11 @@ Interactive tile-based map widget powered by [Leaflet.js](https://leafletjs.com/
 | `lng` | `number` | Longitude |
 | `label` | `string` | Popup text. HTML tags are shown as text |
 | `color` | `string` | Custom pin color (any CSS color). Renders an SVG pin icon |
-| `url` | `string` | URL to open in a new tab on action click |
+| `url` | `string` | URL to open in a new tab on action click. `javascript:` links are not opened |
 | `targetSrcData` | `string` | Path to another IMS data file for scene navigation |
 | `targetHotspotsData` | `string` | Path to hotspots data for the target scene |
 | `action` | `string` | Name of a parent component method to call |
-| `api` | `object` | Map of widget method names to arguments (e.g. `{ "panTo": [lat, lng], "setZoom": 16 }`) |
+| `api` | `object` | Map of widget method names to arguments (e.g. `{ "panTo": [lat, lng], "setZoom": 16 }`). Only the methods of `ims-map` itself are called, not the inherited ones |
 
 When a marker has any action field (`url`, `targetSrcData`, `action`, `api`), clicking the marker opens a popup with the label and a button. Clicking the popup triggers the configured actions. A click on the map, another click on the marker or the Esc key closes the popup.
 
@@ -106,7 +106,7 @@ ims-map {
 
 Marker popups look like hotspots and use the same `--ims-hotspot-*` tokens, see [hotspots.md](./hotspots.md#css-custom-properties).
 
-Leaflet's CSS is loaded from CDN and injected into Shadow DOM via `adoptedStyleSheets`.
+Leaflet's CSS is part of the widget, no separate file or CDN is needed for it.
 
 ## Dependencies
 

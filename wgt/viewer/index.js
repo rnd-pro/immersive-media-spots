@@ -8,6 +8,22 @@ import { NavGraph } from './NavGraph.js';
 import '../../lib/globalDataCtx.js';
 import '../hotspots/index.js';
 
+/** With a path in these values the module URL would lead to other code */
+const MODULE_URL_VALUE = /^[\w.^~-]+$/;
+
+/**
+ * @param {any} srcData
+ * @param {'version' | 'imsType'} key
+ * @returns {string}
+ */
+function getModuleUrlValue(srcData, key) {
+  let value = String(srcData[key]);
+  if (!MODULE_URL_VALUE.test(value)) {
+    throw new Error(`Wrong "${key}" in the config: ${value}`);
+  }
+  return value;
+}
+
 export class ImsViewer extends ImsBaseClass {
 
   /** The only option of the viewer itself, the rest belongs to the loaded widget */
@@ -100,10 +116,11 @@ export class ImsViewer extends ImsBaseClass {
       this.srcData = {
         dispatchEvents: srcData.dispatchEvents,
       };
-      let overrideVersion = this.getAttribute('version');
+      let version = this.getAttribute('version')
+        || (srcData.version ? getModuleUrlValue(srcData, 'version') : 'latest');
       let urlStr = this.$.urlTpl
-        .replaceAll('{{version}}', overrideVersion || srcData.version || 'latest')
-        .replaceAll('{{imsType}}', srcData.imsType);
+        .replaceAll('{{version}}', version)
+        .replaceAll('{{imsType}}', getModuleUrlValue(srcData, 'imsType'));
       await import(urlStr);
       if (loadId !== this.#loadId) return;
       node.imsType = srcData.imsType;

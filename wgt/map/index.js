@@ -2,23 +2,10 @@ import { ImsBaseClass } from '../../lib/ImsBaseClass.js';
 import { ImsMapData } from './ImsMapData.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
+import { LEAFLET_CSS } from './leafletCss.js';
+import { openUrl } from '../../lib/openUrl.js';
 import '../../lib/ims-button.js';
 import { LeafletMap, TileLayer, Marker, DivIcon } from 'leaflet';
-
-// Keep in sync with the exact leaflet version in package.json.
-const LEAFLET_CSS_URL = 'https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css';
-
-/** @type {CSSStyleSheet | null} */
-let leafletSheet = null;
-
-async function getLeafletSheet() {
-  if (leafletSheet) return leafletSheet;
-  let res = await fetch(LEAFLET_CSS_URL);
-  let cssText = await res.text();
-  leafletSheet = new CSSStyleSheet();
-  leafletSheet.replaceSync(cssText);
-  return leafletSheet;
-}
 
 const PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
   <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="currentColor" stroke="#fff" stroke-width="1.5"/>
@@ -70,14 +57,7 @@ export class ImsMap extends ImsBaseClass {
   /** Invisible markers at the places of anchored spots, Leaflet moves them also while the zoom is animated @type {Map<string, any>} */
   #anchorMarkers = new Map();
 
-  async init() {
-    let sheet = await getLeafletSheet();
-    if (!this.shadowRoot.adoptedStyleSheets.includes(sheet)) {
-      this.shadowRoot.adoptedStyleSheets = [
-        ...this.shadowRoot.adoptedStyleSheets,
-        sheet,
-      ];
-    }
+  init() {
     this.#map?.remove();
     this.#anchorMarkers.clear();
 
@@ -163,11 +143,13 @@ export class ImsMap extends ImsBaseClass {
       this.$['^onHotspotNavigate']?.(m);
     }
     if (m.url) {
-      window.open(m.url, '_blank');
+      openUrl(m.url);
     }
     if (m.api) {
       for (let [method, args] of Object.entries(m.api)) {
-        if (typeof this[method] === 'function') {
+        // Inherited methods can change the markup and run code from the config
+        let isInherited = method in ImsBaseClass.prototype;
+        if (!isInherited && typeof this[method] === 'function') {
           let callArgs = Array.isArray(args) ? args : [args];
           this[method](...callArgs);
         }
@@ -261,6 +243,7 @@ export class ImsMap extends ImsBaseClass {
 }
 
 ImsMap.shadowStyles = styles;
+ImsMap.addShadowStyles(LEAFLET_CSS);
 ImsMap.template = template;
 
 ImsMap.reg('ims-map');

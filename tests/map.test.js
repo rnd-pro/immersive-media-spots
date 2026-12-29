@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { ImsMapData } from '../wgt/map/ImsMapData.js';
+import { buildLeafletCss } from '../scripts/sync-leaflet-css.js';
 
 describe('ImsMapData', () => {
 
@@ -38,4 +40,9 @@ describe('ImsMapData', () => {
     assert.deepEqual(data.markers[2].api, { setZoom: 16 });
   });
 
+});
+
+it('the map styles match the installed Leaflet version', async () => {
+  let saved = await readFile(new URL('../wgt/map/leafletCss.js', import.meta.url), 'utf8');
+  assert.equal(saved, await buildLeafletCss(), 'Run npm run sync-leaflet-css');
 });

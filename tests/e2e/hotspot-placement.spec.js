@@ -226,9 +226,6 @@ test('an anchored spot stays on its object on the model', async ({ page }) => {
 });
 
 test('an anchored spot stays on its place on the map', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/leaflet@**', (route) => route.fulfill({
-    path: 'node_modules/leaflet/dist/leaflet.css',
-  }));
   let place = { lat: 50.45, lng: 30.52 };
   await openFixture(page, {
     widgets: [

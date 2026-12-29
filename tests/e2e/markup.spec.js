@@ -99,6 +99,20 @@ test.describe('ims-map', () => {
     await expect(page.locator('ims-map .leaflet-popup-content ims-button')).toHaveCount(1);
   });
 
+  test('the map needs no files from other sites', async ({ page }) => {
+    /** @type {string[]} */
+    let outsideRequests = [];
+    page.on('request', (request) => {
+      if (request.url().startsWith('http') && !request.url().startsWith(FIXTURE_ORIGIN)) {
+        outsideRequests.push(request.url());
+      }
+    });
+    await openMap(page, {});
+    expect(outsideRequests).toEqual([]);
+    let position = await page.locator('ims-map .leaflet-tile-pane').evaluate((pane) => getComputedStyle(pane).position);
+    expect(position).toBe('absolute');
+  });
+
   test('credits of a tile provider are shown as text and web links', async ({ page }) => {
     await openMap(page, {
       attribution: [
@@ -130,6 +144,141 @@ test.describe('ims-map', () => {
     await expect(page.locator('ims-map details')).toBeHidden();
   });
 
+});
+
+test.describe('links of spots and markers', () => {
+
+  /**
+   * @param {import('@playwright/test').Page} page
+   * @param {string} url
+   * @returns {Promise<{ spot: string[], marker: string[] }>} URLs passed to the browser
+   */
+  async function getOpenedUrls(page, url) {
+    await openFixture(page, {
+      widgets: [
+        'map',
+        'hotspots',
+      ],
+      body: `<ims-map src-data="data.json"><ims-hotspots src-data="spots.json"></ims-hotspots></ims-map>`,
+      data: {
+        'data.json': {
+          imsType: 'map',
+          zoom: 3,
+          tileUrl: TILE_URL,
+          markers: [{ lat: 0, lng: 0, url }],
+        },
+        'spots.json': {
+          imsType: 'hotspots',
+          spots: [{ id: 'link', label: 'Link', x: 0.1, y: 0.1, url }],
+        },
+      },
+    });
+    await page.waitForSelector('ims-map[active]');
+    await page.evaluate(() => {
+      window['openedUrls'] = [];
+      window.open = (openedUrl) => {
+        window['openedUrls'].push(String(openedUrl));
+        return null;
+      };
+    });
+    let takeUrls = () => page.evaluate(() => window['openedUrls'].splice(0));
+    await page.locator('ims-hotspots .spot').dispatchEvent('click');
+    let spot = await takeUrls();
+    await page.locator('ims-map .leaflet-marker-icon').dispatchEvent('click');
+    await page.locator('ims-map .leaflet-popup ims-button').click();
+    return {
+      spot,
+      marker: await takeUrls(),
+    };
+  }
+
+  test('script links are not opened', async ({ page }) => {
+    for (let url of ['javascript:window.hacked = true', ' jAva\tscript:window.hacked = true']) {
+      expect(await getOpenedUrls(page, url)).toEqual({
+        spot: [],
+        marker: [],
+      });
+    }
+  });
+
+  test('web, relative and app links are opened', async ({ page }) => {
+    for (let url of ['https://example.com/a?b=1', 'page.html', 'mailto:info@example.com']) {
+      expect(await getOpenedUrls(page, url)).toEqual({
+        spot: [url],
+        marker: [url],
+      });
+    }
+  });
+
+});
+
+test('the marker api calls only the methods of the map', async ({ page }) => {
+  await openFixture(page, {
+    widgets: ['map'],
+    body: '<ims-map src-data="data.json"></ims-map>',
+    data: {
+      'data.json': {
+        imsType: 'map',
+        zoom: 3,
+        tileUrl: TILE_URL,
+        markers: [{
+          lat: 0,
+          lng: 0,
+          api: {
+            insertAdjacentHTML: ['beforeend', INJECTION],
+            set$: [{ credit: INJECTION }],
+            setZoom: 5,
+          },
+        }],
+      },
+    },
+  });
+  await page.waitForSelector('ims-map[active]');
+  let zoomRequest = page.evaluate(() => {
+    return new Promise((resolve) => {
+      /** @type {any} */ (document.querySelector('ims-map')).setZoom = resolve;
+    });
+  });
+  await page.locator('ims-map .leaflet-marker-icon').dispatchEvent('click');
+  await page.locator('ims-map .leaflet-popup ims-button').click();
+  expect(await zoomRequest).toBe(5);
+  await expect(page.locator('ims-map img[onerror]')).toHaveCount(0);
+  expect(await isHacked(page)).toBe(false);
+});
+
+test('a config of ims-viewer cannot load code from another place', async ({ page }) => {
+  /** @type {string[]} */
+  let requests = [];
+  await page.route('https://cdn.jsdelivr.net/**', (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({
+      contentType: 'text/javascript',
+      headers: { 'access-control-allow-origin': '*' },
+      body: '',
+    });
+  });
+  await openFixture(page, {
+    widgets: ['viewer'],
+    body: '<ims-viewer dispatch-events></ims-viewer>',
+    data: {
+      'version.json': { imsType: 'map', version: '1.0.0/../other/code.js?' },
+      'type.json': { imsType: '../other/code.js?', version: '1.0.0' },
+      'valid.json': { imsType: 'map', version: '1.0.0-beta.1' },
+    },
+  });
+  for (let name of ['version', 'type', 'valid']) {
+    await page.evaluate((src) => {
+      return new Promise((resolve) => {
+        let viewer = document.querySelector('ims-viewer');
+        viewer.addEventListener('ims-error', resolve, { once: true });
+        new MutationObserver(resolve).observe(viewer, { childList: true });
+        viewer.setAttribute('src-data', src);
+      });
+    }, `${name}.json`);
+  }
+  await expect.poll(() => requests).toEqual([
+    'https://cdn.jsdelivr.net/npm/immersive-media-spots@1.0.0-beta.1/map/+esm',
+  ]);
 });
 
 test('ims-video applies only the known attributes of sources and tracks', async ({ page }) => {

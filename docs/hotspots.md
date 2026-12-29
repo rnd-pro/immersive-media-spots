@@ -60,7 +60,7 @@ Or managed automatically by `ims-viewer`:
 | `color` | `string` | Override mark dot color (any CSS color value) |
 | `targetSrcData` | `string` | Navigate to another IMS widget (viewer handles this) |
 | `targetHotspotsData` | `string` | Hotspot config for the target widget |
-| `url` | `string` | Open external URL |
+| `url` | `string` | Open external URL. `javascript:` links are not opened |
 | `action` | `string` | Call method on host widget (e.g. `"pause"`) |
 | `emit` | `string` | Dispatch custom event |
 | `visible` | `object` | Visibility rules (see below) |

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.2] - 2026-12-29
+
+### Security
+- `javascript:` links in the `url` of hotspots and map markers are not opened: they ran code in the page. Other links work as before
+- `api` of map markers calls only the methods of `ims-map` itself. Inherited methods, such as `insertAdjacentHTML`, could add HTML that runs code
+- `ims-viewer` does not accept paths in `version` and `imsType` of a config: they could load code from another package
+
+### Changed
+- `ims-map` contains the Leaflet styles and no longer loads them from a CDN, so it also works on pages without access to it
+
 ## [1.7.1] - 2026-12-27
 
 ### Fixed

@@ -27,7 +27,7 @@ With hotspots:
 | Attribute | Description |
 |---|---|
 | `src-data` | URL to JSON config (must contain `imsType` field) |
-| `url-template` | ES module URL pattern. Placeholders: `{{version}}`, `{{imsType}}` |
+| `url-template` | ES module URL pattern. Placeholders: `{{version}}`, `{{imsType}}`. In a config these values can contain only letters, digits and `. ^ ~ - _` |
 | `version` | Override version for CDN URL (default: from source data or `latest`) |
 | `hotspots` | URL to hotspot config JSON (see [hotspots.md](./hotspots.md)) |
 | `dispatch-events` | Report loading errors of the viewer itself as `ims-error` (see [events.md](./events.md)) |

@@ -1,5 +1,6 @@
 import Symbiote, { html, css } from '@symbiotejs/symbiote';
 import { loadSourceData } from '../../lib/loadSourceData.js';
+import { openUrl } from '../../lib/openUrl.js';
 import { styles } from './styles.js';
 
 /** The whole overlay */
@@ -100,7 +101,7 @@ export class ImsHotspots extends Symbiote {
       this.$['^onHotspotNavigate']?.(spot);
     }
     if (spot.url) {
-      window.open(spot.url, '_blank');
+      openUrl(spot.url);
     }
   }
 
