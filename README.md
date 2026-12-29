@@ -55,13 +55,13 @@ Every data JSON can include a `version` field that locks the widget import to an
 
 ```jsonc
 // product.json
-{ "imsType": "spinner", "version": "1.7.1", ... }
+{ "imsType": "spinner", "version": "1.7.2", ... }
 ```
 
-The viewer resolves the CDN URL as `immersive-media-spots@1.7.1/spinner/+esm`. You can also override the version via the HTML attribute:
+The viewer resolves the CDN URL as `immersive-media-spots@1.7.2/spinner/+esm`. You can also override the version via the HTML attribute:
 
 ```html
-<ims-viewer src-data="./product.json" version="1.7.1"></ims-viewer>
+<ims-viewer src-data="./product.json" version="1.7.2"></ims-viewer>
 ```
 
 If neither is set, `latest` is used. For production deployments, always pin the version in your data files.
