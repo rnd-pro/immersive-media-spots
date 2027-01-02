@@ -15,7 +15,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx serve . -l 3999 --no-clipboard',
+    command: 'npx serve . -l tcp://127.0.0.1:3999 --no-clipboard',
     port: 3999,
     reuseExistingServer: true,
   },
