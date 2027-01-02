@@ -1,11 +1,24 @@
 import { ImsBaseClass, ImsEvents } from '../../lib/ImsBaseClass.js';
 import { ImsPanoData } from './ImsPanoData.js';
-import * as THREE from 'three';
+import { PanoRenderer } from './PanoRenderer.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
 import { imsCtxName } from '../../lib/imsCtxName.js';
-import { projectPoint } from '../../lib/projectPoint.js';
-import { castRay } from '../../lib/castRay.js';
+
+/**
+ * @param {string} url
+ * @returns {Promise<HTMLImageElement>}
+ */
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    let image = new Image();
+    // WebGL draws only the images that the page may read
+    image.crossOrigin = 'anonymous';
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = url;
+  });
+}
 
 export class ImsPano extends ImsBaseClass {
 
@@ -19,17 +32,10 @@ export class ImsPano extends ImsBaseClass {
     },
   }
 
-  /** @type {THREE.WebGLRenderer} */
-  #renderer;
-
-  /** @type {THREE.Scene} */
-  #scene;
-
-  /** @type {THREE.PerspectiveCamera} */
-  #camera;
-
-  /** @type {THREE.Mesh} */
-  #pano;
+  /** @type {PanoRenderer} */
+  #renderer = null;
+  #frameId = 0;
+  #fov = 0;
 
   #userInteracting = false;
   #onPointerDownMouseX = 0;
@@ -37,30 +43,18 @@ export class ImsPano extends ImsBaseClass {
   #lon = 0;
   #lat = 0;
 
-  /**
-   * A point of the sphere around the camera
-   *
-   * @param {number} lon
-   * @param {number} lat
-   */
-  #getPoint(lon, lat) {
-    let phi = THREE.MathUtils.degToRad(90 - lat);
-    let theta = THREE.MathUtils.degToRad(lon);
-    return new THREE.Vector3(
-      500 * Math.sin(phi) * Math.cos(theta),
-      500 * Math.cos(phi),
-      500 * Math.sin(phi) * Math.sin(theta),
-    );
+  get #maxFov() {
+    return this.srcData.fov || 80;
   }
 
   #animate = () => {
+    this.#frameId = requestAnimationFrame(this.#animate);
     if (!(this.#userInteracting || this.$.manual)) {
       this.#lon += 0.1;
     }
 
     this.#lat = Math.max( -85, Math.min(85, this.#lat));
-    this.#camera.lookAt(this.#getPoint(this.#lon, this.#lat));
-    this.#renderer.render(this.#scene, this.#camera);
+    this.#renderer.render(this.#lon, this.#lat, this.#fov);
   }
 
   #onPointerMove = (e) =>{
@@ -98,38 +92,30 @@ export class ImsPano extends ImsBaseClass {
       return;
     }
     e.preventDefault();
-    let fov = this.#camera.fov + e.deltaY * 0.05;
-    this.#camera.fov = THREE.MathUtils.clamp(fov, 10, this.srcData.fov || 80);
-    this.#camera.updateProjectionMatrix();
+    this.setFov(this.#fov + e.deltaY * 0.05);
+  }
+
+  #fitCanvas() {
+    let { width, height } = this.getBoundingClientRect();
+    this.canvas.width = Math.floor(width * window.devicePixelRatio);
+    this.canvas.height = Math.floor(height * window.devicePixelRatio);
   }
 
   onResize = () => {
-    let rect = this.getBoundingClientRect();
-    this.canvas.width = rect.width;
-    this.canvas.height = rect.height;
+    this.#fitCanvas();
     super.onResize();
-    if (!this.#renderer) {
-      return;
-    }
-    this.#renderer.setSize(rect.width, rect.height);
-    this.#camera.aspect = rect.width / rect.height;
-    this.#camera.fov = this.srcData.fov || 80;
-    this.#camera.updateProjectionMatrix();
+    this.#fov = this.#maxFov;
   }
 
   async init() {
     this.#dispose();
-    this.#renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-    });
-    // The scene is replaced when the widget gets new data, and cleared when it is removed
-    let scene = new THREE.Scene();
-    this.#scene = scene;
-    this.#camera = new THREE.PerspectiveCamera(this.srcData.fov || 80, this.rect.width / this.rect.height, 1, 1100 );
+    // The renderer is replaced when the widget gets new data, and cleared when it is removed
+    let renderer = new PanoRenderer(this.canvas);
+    this.#renderer = renderer;
+    this.#fitCanvas();
+    this.#fov = this.#maxFov;
     // The position is a percentage of the image width, and the image center is at 0 degrees
     this.lookAt((this.srcData.startPosition - 50) * 3.6, 0);
-    this.#renderer.setPixelRatio(window.devicePixelRatio);
-    this.#renderer.setSize(this.rect.width, this.rect.height);
     if (this.srcData.autoplay) {
       this.ref.toolbar.$.playStateIcon = 'manual';
     } else {
@@ -141,32 +127,19 @@ export class ImsPano extends ImsBaseClass {
     this.addEventListener('wheel', this.#onDocumentMouseWheel);
 
     let imageUrl = this.srcData.srcList[0];
-    let texture = await new THREE.TextureLoader().loadAsync(imageUrl).catch(() => null);
-    if (scene !== this.#scene) {
-      texture?.dispose();
+    let image = await loadImage(imageUrl).catch(() => null);
+    if (renderer !== this.#renderer) {
       return;
     }
-    if (texture) {
-      this.#pano = this.#createSphere(texture);
-      scene.add(this.#pano);
+    if (image) {
+      renderer.setImage(image);
     } else {
       let error = new Error(`Panorama image failed to load: ${imageUrl}`);
       this.onError(error);
       this.emit(ImsEvents.ERROR, { error });
     }
-    this.#renderer.setAnimationLoop(this.#animate);
+    this.#animate();
     this.$.progress = 100;
-  }
-
-  /** @param {THREE.Texture} texture */
-  #createSphere(texture) {
-    let geometry = new THREE.SphereGeometry(500, 60, 40);
-    geometry.scale(-1, 1, 1);
-    geometry.rotateY(THREE.MathUtils.degToRad(180));
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-      map: texture,
-    }));
   }
 
   get hotspotState() {
@@ -182,7 +155,7 @@ export class ImsPano extends ImsBaseClass {
    * @returns {{ x: number, y: number } | null}
    */
   getAnchorPosition({ yaw, pitch }) {
-    return this.#camera ? projectPoint(this.#camera, this.#getPoint(yaw, pitch)) : null;
+    return this.#renderer?.getPlace(yaw, pitch) ?? null;
   }
 
   /**
@@ -190,14 +163,13 @@ export class ImsPano extends ImsBaseClass {
    * @returns {HotspotPanoAnchor | null}
    */
   getAnchor(place) {
-    if (!this.#camera) {
+    if (!this.#renderer) {
       return null;
     }
-    let { x, y, z } = castRay(this.#camera, place).ray.direction;
-    let getDegrees = (/** @type {number} */ angle) => Number(THREE.MathUtils.radToDeg(angle).toFixed(2));
+    let { yaw, pitch } = this.#renderer.getAngles(place);
     return {
-      yaw: getDegrees(Math.atan2(z, x)),
-      pitch: getDegrees(Math.asin(y)),
+      yaw: Number(yaw.toFixed(2)),
+      pitch: Number(pitch.toFixed(2)),
     };
   }
 
@@ -216,8 +188,7 @@ export class ImsPano extends ImsBaseClass {
    * @param {number} deg - FOV in degrees
    */
   setFov(deg) {
-    this.#camera.fov = THREE.MathUtils.clamp(deg, 10, this.srcData.fov || 80);
-    this.#camera.updateProjectionMatrix();
+    this.#fov = Math.max(10, Math.min(this.#maxFov, deg));
   }
 
   /** Toggle auto-rotation */
@@ -226,13 +197,9 @@ export class ImsPano extends ImsBaseClass {
   }
 
   #dispose() {
-    this.#renderer?.setAnimationLoop(null);
-    this.#pano?.geometry.dispose();
-    this.#pano?.material.map?.dispose();
-    this.#pano?.material.dispose();
-    this.#pano = null;
-    this.#scene = null;
-    this.#renderer?.dispose();
+    cancelAnimationFrame(this.#frameId);
+    this.#renderer?.destroy();
+    this.#renderer = null;
   }
 
   destroyCallback() {

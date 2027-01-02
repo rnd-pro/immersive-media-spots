@@ -1,6 +1,6 @@
 # Dependencies
 
-IMS widgets are designed to keep a minimal footprint. Heavy third-party libraries are **only required by the widgets that actually use them** — if you never render a panorama or 3D model, Three.js is never loaded.
+IMS widgets are designed to keep a minimal footprint. Heavy third-party libraries are **only required by the widgets that actually use them** — if you never render a 3D model, Three.js is never loaded.
 
 ## Core
 
@@ -15,12 +15,12 @@ Symbiote.js is the only mandatory dependency. It provides the reactive web compo
 
 | Package | Specifier | Used by | Purpose |
 |---------|-----------|---------|---------|
-| [Three.js](https://threejs.org/) | `three` | ims-pano, ims-model | WebGL rendering for 360° panoramas and 3D models |
+| [Three.js](https://threejs.org/) | `three` | ims-model | WebGL rendering for 3D models |
 | Three.js addons | `three/addons/` | ims-model | GLTFLoader for `.glb`/`.gltf` model files |
 | [hls.js](https://github.com/video-dev/hls.js) | `hls.js/dist/hls.mjs` | ims-video | HLS adaptive streaming (only when `hlsSrc` is configured) |
 | [Leaflet](https://leafletjs.com/) | `leaflet` | ims-map | Interactive tile-based maps |
 
-> **If you only use `ims-spinner`, `ims-gallery`, `ims-diff`, `ims-audio`, or `ims-hotspots` — no optional dependencies are needed at all.**
+> **If you only use `ims-spinner`, `ims-gallery`, `ims-diff`, `ims-pano`, `ims-audio`, or `ims-hotspots` — no optional dependencies are needed at all.**
 
 ## Setup via importmap
 
@@ -63,7 +63,7 @@ When using a bundler (Vite, esbuild, Webpack, etc.), install the required packag
 npm install @symbiotejs/symbiote
 
 # Optional — only if you use the corresponding widgets
-npm install three       # ims-pano, ims-model
+npm install three       # ims-model
 npm install hls.js      # ims-video with HLS
 npm install leaflet     # ims-map
 ```
