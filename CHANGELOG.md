@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `ims-pano` draws panoramas with its own small renderer and no longer loads three.js, which is about 156 KB less for visitors. Only `ims-model` needs `three` in the import map
+- `ims-pano` uses `variants`: it loads the picture that fits the widget and the screen, and a larger one only when the visitor zooms in or the widget grows. Before, it always loaded the largest picture. Without `variants` it still does
 
 ## [1.7.2] - 2026-12-29
 

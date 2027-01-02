@@ -3,6 +3,9 @@
   "startPosition": 3.9,
   "fov": 74,
   "urlTemplate": "https://rnd-pro.com/idn/{UID}/{VARIANT}",
+  "variants": [
+    "2048"
+  ],
   "maxVariantName": "original",
   "cdnIdList": [
     "87e20257-9ba8-4531-3e3a-9f3ac8304c00"

@@ -1,9 +1,11 @@
 import { ImsBaseClass, ImsEvents } from '../../lib/ImsBaseClass.js';
 import { ImsPanoData } from './ImsPanoData.js';
 import { PanoRenderer } from './PanoRenderer.js';
+import { getPanoWidth } from './getPanoWidth.js';
 import { template } from './template.js';
 import { styles } from './styles.js';
 import { imsCtxName } from '../../lib/imsCtxName.js';
+import { fitVariant } from '../../lib/getVariantFit.js';
 
 /**
  * @param {string} url
@@ -36,6 +38,9 @@ export class ImsPano extends ImsBaseClass {
   #renderer = null;
   #frameId = 0;
   #fov = 0;
+  /** Width of the picture for the sharpest view so far */
+  #neededWidth = 0;
+  #sharpenTimer = 0;
 
   #userInteracting = false;
   #onPointerDownMouseX = 0;
@@ -104,7 +109,33 @@ export class ImsPano extends ImsBaseClass {
   onResize = () => {
     this.#fitCanvas();
     super.onResize();
-    this.#fov = this.#maxFov;
+    this.setFov(this.#maxFov);
+  }
+
+  getVariant() {
+    let width = fitVariant(this.srcData.variants, this.#neededWidth);
+    return width >= this.#neededWidth ? width.toString() : '';
+  }
+
+  #updateNeededWidth() {
+    let width = getPanoWidth(this.getBoundingClientRect().height, this.#fov);
+    this.#neededWidth = Math.max(this.#neededWidth, width);
+    this.fillSrcVariantList();
+  }
+
+  /** Replaces the picture when the view needs a larger one */
+  #sharpen = async () => {
+    let renderer = this.#renderer;
+    let [shownUrl] = this.srcData.srcList;
+    this.#updateNeededWidth();
+    let [url] = this.srcData.srcList;
+    if (url === shownUrl) {
+      return;
+    }
+    let image = await loadImage(url).catch(() => null);
+    if (image && renderer === this.#renderer && url === this.srcData.srcList[0]) {
+      renderer.setImage(image);
+    }
   }
 
   async init() {
@@ -114,6 +145,8 @@ export class ImsPano extends ImsBaseClass {
     this.#renderer = renderer;
     this.#fitCanvas();
     this.#fov = this.#maxFov;
+    this.#neededWidth = 0;
+    this.#updateNeededWidth();
     // The position is a percentage of the image width, and the image center is at 0 degrees
     this.lookAt((this.srcData.startPosition - 50) * 3.6, 0);
     if (this.srcData.autoplay) {
@@ -139,6 +172,7 @@ export class ImsPano extends ImsBaseClass {
       this.emit(ImsEvents.ERROR, { error });
     }
     this.#animate();
+    this.#sharpen();
     this.$.progress = 100;
   }
 
@@ -189,6 +223,10 @@ export class ImsPano extends ImsBaseClass {
    */
   setFov(deg) {
     this.#fov = Math.max(10, Math.min(this.#maxFov, deg));
+    clearTimeout(this.#sharpenTimer);
+    if (this.#frameId) {
+      this.#sharpenTimer = window.setTimeout(this.#sharpen, 300);
+    }
   }
 
   /** Toggle auto-rotation */
@@ -198,6 +236,8 @@ export class ImsPano extends ImsBaseClass {
 
   #dispose() {
     cancelAnimationFrame(this.#frameId);
+    this.#frameId = 0;
+    clearTimeout(this.#sharpenTimer);
     this.#renderer?.destroy();
     this.#renderer = null;
   }

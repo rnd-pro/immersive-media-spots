@@ -120,6 +120,8 @@ export class PanoRenderer {
   };
 
   #onContextRestored = () => {
+    // It was lost together with the context
+    this.#texture = null;
     this.#createProgram();
     if (this.#image) {
       this.#createTexture();
@@ -154,6 +156,7 @@ export class PanoRenderer {
 
   #createTexture() {
     let gl = this.#gl;
+    gl.deleteTexture(this.#texture);
     this.#texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.#texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, this.#fitImage());

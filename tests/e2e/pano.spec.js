@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { imageList, openFixture } from './fixtures.js';
+import { FIXTURE_ORIGIN, imageList, openFixture } from './fixtures.js';
 
 test.describe('ims-pano', () => {
   test.beforeEach(async ({ page }) => {
@@ -122,4 +122,50 @@ test.describe('renderer of ims-pano', () => {
     });
     expect(await getCenterPixel(page)).toEqual(RED);
   });
+});
+
+test('ims-pano loads the variant for its size, and a larger one only after zooming in', async ({ page }) => {
+  /** @type {string[]} */
+  let variants = [];
+  page.on('request', (request) => {
+    let [, variant] = request.url().split('/fixture/img/0/');
+    if (variant) {
+      variants.push(variant);
+    }
+  });
+  await openFixture(page, {
+    widgets: [
+      'pano',
+    ],
+    body: '<ims-pano src-data="pano.json"></ims-pano>',
+    data: {
+      'pano.json': {
+        imsType: 'pano',
+        urlTemplate: `${FIXTURE_ORIGIN}/fixture/img/{UID}/{VARIANT}`,
+        variants: [
+          '512',
+          '1024',
+          '2048',
+        ],
+        maxVariantName: '4096',
+        cdnIdList: [
+          '0',
+        ],
+      },
+    },
+  });
+  await page.waitForSelector('ims-pano[active]');
+  let zoom = (/** @type {number[]} */ ...angles) => page.evaluate(async (angles) => {
+    /** @type {any} */
+    let widget = document.querySelector('ims-pano');
+    angles.forEach((angle) => widget.setFov(angle));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+  }, angles);
+  expect(variants).toEqual(['1024']);
+  await zoom(40, 20);
+  expect(variants).toEqual(['1024', '4096']);
+  await zoom(80);
+  expect(variants).toEqual(['1024', '4096']);
 });

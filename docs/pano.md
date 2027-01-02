@@ -24,7 +24,7 @@
   "autoplay": false,
   "fov": 90,
   "urlTemplate": "https://cdn.example.com/images/{UID}/{VARIANT}",
-  "variants": ["120", "320", "640", "860", "1024", "1200", "2048"],
+  "variants": ["1024", "2048", "4096"],
   "maxVariantName": "max",
   "cdnIdList": ["eb698ef5-0eb6-48a1-1641-08862eae1700"]
 }
@@ -41,7 +41,8 @@
 | `startPosition` | `number` | `50` | Initial view direction, as a percentage of the image width |
 | `hideUi` | `boolean` | `false` | Hide toolbar |
 | `urlTemplate` | `string` | — | URL template with placeholders |
-| `variants` | `string[]` | — | Available size variants |
+| `variants` | `string[]` | — | Available picture widths. The widget loads the one that fits its height, the field of view and the screen, and a larger one when the visitor zooms in |
+| `maxVariantName` | `string` | `'max'` | Name of the largest variant. It is loaded when `variants` are too small for the view, or when there are none |
 
 ## Public API
 
